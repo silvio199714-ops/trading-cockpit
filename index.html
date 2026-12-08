@@ -182,6 +182,7 @@ K.HYP=`<p class="small">Alle Zahlen in diesen Beispielen sind hypothetisch. Geb�
 <script src="kurs-5.js"></script>
 <script src="kurs-6.js"></script>
 <script src="kurs-7.js"></script>
+<script src="kurs-8.js"></script>
 <script>
 {
 const {L,M,G}=K;
@@ -393,6 +394,36 @@ Object.assign(GEN,{
  zyklus:{t:'Zyklus-Projektion',f:()=>{const p=R(18,60),t=[0];for(let i=0;i<3;i++)t.push(t[i]+Math.round(p*(1+R(-.12,.12,.01))));const avg=t[3]/3,a=t[3]+avg;return {q:`Zyklustiefs an den Handelstagen ${t.join(', ')}. Wann ist das nächste Tief zu erwarten (Handelstag, auf 1)?`,a,tol:.6,s:`Ø Länge = ${t[3]} ÷ 3 = ${f2(avg,1)}; ${t[3]} + ${f2(avg,1)} = <b>${f2(a,1)}</b>. Zeitfenster ±15 %: ${f2(t[3]+avg*.85,0)} bis ${f2(t[3]+avg*1.15,0)}.`}}}
 });
 
+/* ---------- Vertiefung: Elliott-Mustertafel, Hurst-Summation, neue Rechentrainer ---------- */
+const EWP={
+ imp:{n:'Impuls',p:[[0,100,'0'],[10,120,'1'],[16,108,'2'],[36,160,'3'],[44,146,'4'],[54,166,'5']],s:'5-3-5-3-5',r:'W2 nie unter Start W1; W3 nie die kürzeste; W4 nicht im Bereich von W1 (rote Linie = Ende W1).',z:'W3 1.618–2.618 × W1; bei extendierter W3 oft W5 ≈ W1.',o:'Calls am bestätigten Ende von W2 und W4; spät in W5 Gewinne sichern.',hl:[[120,'','var(--pk)']]},
+ zz:{n:'Zickzack',p:[[0,160,''],[8,140,'A'],[13,152,'B'],[22,128,'C']],s:'5-3-5',r:'B überschreitet den Start von A nicht; A und C sind Impulse.',z:'C = A, 0.618 × A oder 1.618 × A ab Ende B.',o:'Scharf und tief: Put am Beginn von C (nach Bestätigung des B-Endes), Call erst nach Ende C.',hl:[[160,'Start A','var(--mut)']]},
+ dzz:{n:'Doppelzickzack',p:[[0,160,''],[5,149,'a'],[8,155,'b'],[13,142,'W'],[17,151,'X'],[22,139,'a'],[25,145,'b'],[31,126,'Y']],s:'Zickzack – X – Zickzack',r:'Zwei Zickzacks, X ist selbst eine Korrektur.',z:'Y oft = W.',o:'Tiefer als ein einfaches Zickzack: Calls nicht zu früh nach W kaufen.',hl:[]},
+ flat:{n:'Regular Flat',p:[[0,160,''],[8,145,'A'],[15,159,'B'],[24,143,'C']],s:'3-3-5',r:'B erreicht ≥ 90 % von A.',z:'C ≈ A, endet knapp unter dem Ende von A.',o:'Seitwärts und zeitraubend: Theta-Falle für Long-Optionen.',hl:[[160,'Start A','var(--mut)'],[145,'Ende A','var(--am)']]},
+ xflat:{n:'Expanded Flat',p:[[0,160,''],[8,146,'A'],[14,164,'B'],[25,137,'C']],s:'3-3-5',r:'B über dem Start von A (oft 123.6–138.2 % von A).',z:'C ≈ 1.618 × A ab Ende B, deutlich unter dem Ende von A.',o:'Call-Falle beim B-Hoch; Calls erst nach Ende C.',hl:[[160,'Start A','var(--mut)'],[146,'Ende A','var(--am)']]},
+ rflat:{n:'Running Flat',p:[[0,160,''],[8,146,'A'],[14,165,'B'],[22,151,'C']],s:'3-3-5',r:'B über dem Start von A, C endet vor dem Ende von A.',z:'C kurz; Zeichen eines sehr starken Trends.',o:'Selten; nicht darauf spekulieren, aber Trendstärke beachten.',hl:[[160,'Start A','var(--mut)'],[146,'Ende A','var(--am)']]},
+ tri:{n:'Dreieck',p:[[0,160,''],[6,140,'A'],[12,156,'B'],[17,144,'C'],[21,152,'D'],[24,147,'E'],[30,165,'Thrust']],s:'3-3-3-3-3',r:'Jede Welle kleiner; E innerhalb der Linie A–C; nie in Welle 2.',z:'Thrust ≈ breiteste Stelle des Dreiecks ab E.',o:'Im Dreieck keine Long-Optionen; nach E auf den Thrust setzen, kurze Laufzeit reicht.',ln:[[2,4],[1,3]],hl:[]},
+ ed:{n:'Enddiagonale',p:[[0,100,'0'],[8,120,'1'],[13,110,'2'],[20,127,'3'],[24,119,'4'],[29,131,'5'],[36,102,'Umkehr']],s:'3-3-3-3-3',r:'Keil, W4 überlappt W1 (rote Linie = Ende W1); nur in Welle 5 oder C.',z:'Danach oft schnelle Umkehr bis zum Start der Diagonale.',o:'Warnsignal für Calls: Gewinne sichern. Put nach Bruch der Linie 2–4, Stopp über dem Hoch.',ln:[[2,4],[1,3]],hl:[[120,'','var(--pk)']]}};
+Object.assign(VIZ,{
+ ewk:{h:'Interaktiv: Mustertafel Impulse und Korrekturen',html:()=>`<div class="lab"><div class="panel"><div class="row" id="ewb" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${Object.entries(EWP).map(([k,v],i)=>`<button data-k="${k}" style="padding:6px 10px;font-size:.85em"${i?'':' class="sel"'}>${v.n}</button>`).join('')}</div><div class="fig" id="ewf"><svg></svg></div></div><div class="panel" id="ewo"></div></div>`,
+  bind:()=>{let k='imp';const d=()=>{const P=EWP[k],pts=P.p.map(p=>[p[0],p[1]]),n=pts.length,main=P.ln&&k=='tri'?pts.slice(0,n-1):k=='ed'?pts.slice(0,n-1):pts;
+   const ser=[{pts:main,c:'var(--sky)',w:3}];if(main.length<n)ser.push({pts:pts.slice(n-2),c:'var(--pk)',dash:1});
+   for(const [a,b] of P.ln||[]){const A=pts[a],B=pts[b],m=(B[1]-A[1])/(B[0]-A[0]),x1=pts[n-2][0]+2;ser.push({pts:[[A[0],A[1]],[x1,A[1]+m*(x1-A[0])]],c:'var(--mut)',w:1.2,dash:1})}
+   const dots=P.p.map((p,i)=>{const pr=P.p[i-1],nx=P.p[i+1],low=(pr?p[1]<pr[1]:nx&&p[1]<nx[1]);return {x:p[0],y:p[1],c:'var(--am)',t:p[2],dy:low?20:-10,al:i==n-1?'end':'start'}});
+   lineChart($('ewf').querySelector('svg'),{series:ser,dots,labels:false,hl:(P.hl||[]).map(h=>({y:h[0],t:h[1],c:h[2]})),xl:'Zeit',yl:'Kurs (idealisiert)',yf:y=>f2(y,0)});
+   $('ewo').innerHTML=`<h4 style="margin-top:0">${P.n}</h4><p><b>Struktur:</b> ${P.s}</p><p><b>Regeln:</b> ${P.r}</p><p><b>Typische Ziele:</b> ${P.z}</p><div class="box am"><b>Für Long-Optionen:</b> ${P.o}</div><p class="small">Idealisierte Form. In echten Charts sind Muster unsauberer; zähle immer mit Alternativszenario.</p>`};
+   $('ewb').querySelectorAll('button').forEach(b=>b.onclick=()=>{k=b.dataset.k;$('ewb').querySelectorAll('button').forEach(x=>x.className=x==b?'sel':'');d()});watch($('ewf'),d)}},
+ hurst:{h:'Interaktiv: Zyklen addieren (Hurst-Summation)',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="huf"><svg></svg></div></div><div class="panel"><div class="row" style="gap:14px;flex-wrap:wrap"><label><input type="checkbox" style="width:auto;height:auto;min-height:0" id="hu80" checked> 80 Tage</label><label><input type="checkbox" style="width:auto;height:auto;min-height:0" id="hu40" checked> 40 Tage</label><label><input type="checkbox" style="width:auto;height:auto;min-height:0" id="hu20" checked> 20 Tage</label><label><input type="checkbox" style="width:auto;height:auto;min-height:0" id="hun"> Zufall</label></div><label style="margin-top:10px">Trend pro Tag: <b id="huv"></b><input type="range" id="hut" min="-8" max="8" value="3"></label><div id="huo"></div><p class="small">Idealisierte Zyklen: Amplitude proportional zur Länge (8 / 4 / 2 Punkte), alle Tiefs synchron bei Tag 0, 80, 160, 240. Gestrichelt: nur der 80-Tage-Zyklus plus Trend. Beobachte, wie der Trend die Hochs verschiebt (Translation), die Tiefs aber kaum.</p></div></div>`,
+  bind:()=>{const d=()=>{const tr=+$('hut').value/100,on=[80,40,20].filter(L=>$('hu'+L).checked),nz=$('hun').checked,r=rng(7);$('huv').textContent=(tr>=0?'+':'')+tr.toFixed(2);
+   const amp={80:8,40:4,20:2},P=[],P80=[];let z=0;for(let t=0;t<=240;t++){z=z*.8+(r()-.5)*1.6;const base=100+tr*t;P.push([t,base+on.reduce((s,L)=>s-amp[L]*Math.cos(2*Math.PI*t/L),0)+(nz?z:0)]);P80.push([t,base-8*Math.cos(2*Math.PI*t/80)])}
+   const rows=[];const dots=[];for(let c=0;c<3;c++){const seg=P.slice(c*80,c*80+81);let hi=seg[0];for(const p of seg)if(p[1]>hi[1])hi=p;const pos=(hi[0]-c*80)/80;dots.push({x:hi[0],y:hi[1],c:'var(--pk)',t:Math.round(pos*100)+' %',dy:-10});rows.push([`Nr. ${c+1}`,`Tag ${hi[0]}`,`${Math.round(pos*100)} %`,pos>.55?'<b style="color:var(--ok)">rechts (bullish)</b>':pos<.45?'<b style="color:var(--pk)">links (bearish)</b>':'Mitte'])}
+   lineChart($('huf').querySelector('svg'),{series:[{pts:P,c:'var(--sky)',t:'Summe'},{pts:P80,c:'var(--mut)',w:1.5,dash:1,t:'80 T'}],vl:[0,80,160,240].map(x=>({x,c:'var(--ok)',t:x&&x<240?'Tief':''})),dots,xl:'Tage',yl:'Kurs',yf:y=>f2(y,0),xf:x=>f2(x,0)});
+   $('huo').innerHTML=K.T(['80 T','#Hoch','#Lage','Translation'],rows)+`<p class="small">Positiver Trend schiebt die Hochs nach rechts, negativer nach links. Die Tiefs bleiben nahe bei den synchronen Zyklustiefs, darum misst man von Tief zu Tief.</p>`};
+   ['hu80','hu40','hu20','hun','hut'].forEach(i=>$(i).oninput=d);watch($('huf'),d)}}});
+Object.assign(GEN,{
+ parity:{t:'Put-Call-Parität',f:()=>{const S=R(50,500,5),K_=+(S*(1+R(-.06,.06,.01))).toFixed(0),D=pick([30,45,60,90,120]),iv=R(.15,.4,.01),C=+bs(S,K_,D,iv,.04,true).p.toFixed(2),x=S-K_*Math.exp(-.04*D/365),a=C-x;return {q:`Kurs ${f2(S,0)}, Strike ${f2(K_,0)}, ${D} Tage, r 4 %. Der Call kostet ${f2(C)}. Welchen Preis hat der Put gemäss Put-Call-Parität? (auf 0.01)`,a,tol:.02,s:`K × e<sup>−rT</sup> = ${f2(K_,0)} × e<sup>−0.04×${D}/365</sup> = ${f2(K_*Math.exp(-.04*D/365))}. S − Ke<sup>−rT</sup> = ${f2(x)}. P = ${f2(C)} − ${f2(x)} = <b>${f2(a)}</b>.`}}},
+ cziel:{t:'Ziel Welle C',f:()=>{const dn=Math.random()<.6,a0=R(80,800,1),la=R(a0*.03,a0*.1,.5),a1=dn?a0-la:a0+la,bp=pick([.5,.618,.786,1.0,1.236]),b=+(dn?a1+la*bp:a1-la*bp).toFixed(2),r=pick([1,.618,1.618]),a=dn?b-la*r:b+la*r;return {q:`Korrektur ${dn?'abwärts':'aufwärts'}: Welle A von ${f2(a0)} auf ${f2(a1)}, Welle B endet bei ${f2(b)}. Ziel C = ${r} × A? (auf 0.01)`,a,tol:.02,s:`Länge A = ${f2(la)}; × ${r} = ${f2(la*r)}; ${f2(b)} ${dn?'−':'+'} ${f2(la*r)} = <b>${f2(a)}</b>.${bp>1?' B über dem Start von A: Expanded Flat.':''}`}}},
+ laufzeit:{t:'Laufzeit aus Zeitfenster',f:()=>{const e=R(8,45),a=e*7/5+30;return {q:`Das Zeitfenster (Ziel oder Zyklushoch) endet in ${e} Handelstagen. Mindestlaufzeit der Option in Kalendertagen nach der Regel «Ende Fenster + 30 Kalendertage»? (auf 1)`,a,tol:.6,s:`${e} × 7 ÷ 5 = ${f2(e*1.4,1)} KT; + 30 = <b>${f2(a,1)} Kalendertage</b>. Danach den nächsten Monatsverfall wählen.`}}}});
 /* ---------- Chartanalyse: interaktive Grafiken ---------- */
 function synPath(seed,n,start,vol,regime){const r=rng(seed),gs=()=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};const out=[];let S=start,dr=0;
   for(let i=0;i<n;i++){if(i%regime==0)dr=(r()-.45)*vol*.9;const o=S;S=S*(1+dr+vol*gs());const h=Math.max(o,S)*(1+Math.abs(gs())*vol*.5),l=Math.min(o,S)*(1-Math.abs(gs())*vol*.5);out.push({o,h,l,c:S,v:Math.round((0.6+r()*.8+Math.abs(S/o-1)/vol*.6)*1e6)})}return out}
@@ -453,7 +484,7 @@ function bindQ(el,q,cb){const fb=el.querySelector('.fbw');let fin=false;const sh
 /* ---------- Lektion / Modul ---------- */
 function renderUnit(x){
   const l=x.u,key=x.key,idx=units.indexOf(x),prev=units[idx-1],next=units[idx+1],isM=key.startsWith('m-');
-  const toc=[['ziel','Lernziel und Zeitplan'],l.rev&&l.rev.length&&['rev','Wiederholung'],['theorie',l.exam?'Überblick':'Theorie'],l.ex&&l.ex.length&&['bsp','Rechenbeispiele'],l.viz&&['viz','Interaktiv'],l.mist&&['fehler','Typische Fehler'],(l.ibkr||l.hkcm)&&['praxis','Praxis: IBKR und HKCM'],l.ux&&l.ux.length&&['ueb','Übungen'],l.gen&&['train','Rechentrainer'],['quiz',l.exam?'Prüfung':'Quiz'],l.task&&['auftrag','Praxisauftrag'],['sum','Zusammenfassung']].filter(Boolean);
+  const toc=[['ziel','Lernziel und Zeitplan'],l.rev&&l.rev.length&&['rev','Wiederholung'],['theorie',l.exam?'Überblick':'Theorie'],l.ex&&l.ex.length&&['bsp','Rechenbeispiele'],l.viz&&['viz','Interaktiv'],l.viz2&&['viz2','Interaktiv 2'],l.mist&&['fehler','Typische Fehler'],(l.ibkr||l.hkcm)&&['praxis','Praxis: IBKR und HKCM'],l.ux&&l.ux.length&&['ueb','Übungen'],l.gen&&['train','Rechentrainer'],['quiz',l.exam?'Prüfung':'Quiz'],l.task&&['auftrag','Praxisauftrag'],['sum','Zusammenfassung']].filter(Boolean);
   view.innerHTML=`<section class="band"><div class="wrap lesson"><article>
   <p class="small">${isM?'Vertiefungsmodul '+l.id.toUpperCase():'Tag '+key+' von '+(L.length-1)} · ${l.ph||'Vertiefung'}${l.dur?' · Lernzeit etwa '+l.dur:''}</p><h2>${l.t}</h2>
   <div class="box ok" id="ziel"><h4>Lernziel</h4>${l.goal}${l.plan?`<div class="plan">${l.plan.map(p=>`<b>${p[0]}</b><span>${p[1]}</span>`).join('')}</div>`:''}</div>
@@ -461,6 +492,7 @@ function renderUnit(x){
   <div class="sec" id="theorie"><h3>${l.exam?'Überblick':'Theorie'}</h3>${(l.sec||[]).map(s=>`${s.h?`<h4>${s.h}</h4>`:''}${s.b}`).join('')}</div>
   ${l.ex&&l.ex.length?`<div class="sec" id="bsp"><h3>Rechenbeispiele</h3>${K.HYP}${l.ex.map(e=>`<h4>${e.h}</h4>${e.b}`).join('')}</div>`:''}
   ${l.viz?`<div class="sec" id="viz"><h3>${VIZ[l.viz].h}</h3>${VIZ[l.viz].html()}</div>`:''}
+  ${l.viz2?`<div class="sec" id="viz2"><h3>${VIZ[l.viz2].h}</h3>${VIZ[l.viz2].html()}</div>`:''}
   ${l.mist?`<div class="sec" id="fehler"><h3>Typische Fehler</h3>${l.mist.map(m=>`<div class="box warn">${m}</div>`).join('')}</div>`:''}
   ${l.ibkr||l.hkcm?`<div class="sec" id="praxis"><h3>Praxis: IBKR und HKCM</h3><div class="two">${l.ibkr?`<div class="box"><h4>Bei Interactive Brokers</h4>${l.ibkr}</div>`:''}${l.hkcm?`<div class="box am"><h4>Bezug zu deiner HKCM-Analyse</h4>${l.hkcm}</div>`:''}</div></div>`:''}
   ${l.ux&&l.ux.length?`<div class="sec" id="ueb"><h3>Übungen</h3>${l.ux.map((u,i)=>`<div class="q"><div class="qt">Übung ${i+1}</div><p>${u.q}</p><details><summary>Lösung zeigen</summary>${u.a}</details></div>`).join('')}</div>`:''}
@@ -476,7 +508,7 @@ function renderUnit(x){
   <aside class="side"><div class="panel"><b>Inhalt</b><ol>${toc.map(t=>`<li><a href="#${x.h}" data-go="${t[0]}">${t[1]}</a></li>`).join('')}</ol></div>
   <div class="panel"><b>Dein Stand</b><p class="small" style="margin:.3em 0 0">${st.scores[key]!=null?'Letztes Ergebnis: '+Math.round(st.scores[key]*100)+' %'+(done(key)?' · bestanden':' · wiederholen'):'Noch kein Quiz-Ergebnis'}</p></div></aside></div></section>`;
   view.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.dataset.go).scrollIntoView({behavior:'smooth'})});
-  if(l.viz)VIZ[l.viz].bind();
+  if(l.viz)VIZ[l.viz].bind();if(l.viz2)VIZ[l.viz2].bind();
   if(l.gen)miniTrainer($('mt'),l.gen);
   const ans={};
   const upd=()=>{const k=Object.keys(ans).length,r=Object.values(ans).filter(Boolean).length;$('sc').textContent=`${r} / ${l.qz.length}`;$('sct').textContent=`beantwortet: ${k} von ${l.qz.length}`;const adv=$('advice');
