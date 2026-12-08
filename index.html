@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading-Cockpit</title>
+<meta name="claude:search" content="Trading-Cockpit auf Deutsch: Dashboard mit Lernfortschritt, Makro-Ampel und Journal-Kennzahlen; Kurse mit Live-Charts und Heatmap; News-Feeds und Wirtschaftskalender; HKCM-Zonen mit Pine-Skript-Generator für TradingView-Alarme; Learning mit einem Intensivkurs für Long Calls und Long Puts in 31 Tagen plus 11 Modulen, Quiz, Simulator und Rechentrainer; Paper-Trading-Journal mit Auswertung. Dunkelblaue Oberfläche.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, exact, a patient teacher's workbook
+   IDEA an atlas plate of payoff curves: every lesson sits on one shared price axis
+   PICTURE the live payoff diagram on the start page, and one live chart per lesson
+   COLOUR deep sea ground, sky for profit and theory marks, signal pink for loss and warnings, white ink
+   TYPE Hanken Grotesk 300 very large + Hanken Grotesk
+   LAYOUT laptop: title band, lab (chart 2/3, inputs 1/3), lessons with sticky side panel; phone: stacked */
+:root{color-scheme:dark;--bg:#0a2540;--p1:#0f2f51;--p2:#143a62;--ln:#24507c;--ink:#ffffff;--mut:#b9cde0;--sky:#8fd3ff;--pk:#ff5c8a;--ok:#7ee0b5;--am:#ffd27a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+h1,h2,h3{font-weight:300;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,64px)}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:.4em}
+h3{font-size:22px;font-weight:600;margin:1.4em 0 .5em;letter-spacing:0}
+h4{font-size:17px;margin:1.2em 0 .3em}
+p{margin:.5em 0 .9em;max-width:74ch}
+li{max-width:74ch}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:18px}
+.lead{color:var(--mut);font-size:18px;max-width:62ch;margin-top:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto;scrollbar-width:thin}
+nav a{flex:none;text-decoration:none;color:var(--mut);padding:10px 12px;border-radius:8px;font-size:15px;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:6px}
+nav a:hover{background:var(--p1);color:#fff}
+nav a.on{background:var(--sky);color:#06223a;font-weight:600}
+nav .sep{flex:none;width:1px;background:var(--ln);margin:6px 4px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.lab{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.lab2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.panel{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px "Hanken Grotesk",sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--p1);stroke-width:4px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.inputs.auto{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+label{display:block;font-size:14px;color:var(--mut)}
+input,select,textarea{width:100%;font:16px "Hanken Grotesk",sans-serif;color:#fff;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;min-height:44px;margin-top:3px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+input[type=range]{padding:0;accent-color:var(--sky);border:0;background:none}
+.full{grid-column:1/-1}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1}
+button{font:600 15px "Hanken Grotesk",sans-serif;min-height:44px;padding:8px 16px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);color:#fff;cursor:pointer}
+button:hover{border-color:var(--sky)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--sky);color:#06223a;border-color:var(--sky)}
+button.sel{background:var(--sky);color:#06223a}
+button.dang{border-color:var(--pk);color:var(--pk);background:transparent}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:clamp(19px,2.3vw,25px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13.5px;color:var(--mut)}
+.pos{color:var(--ok)}.neg{color:var(--pk)}.amb{color:var(--am)}
+.small{font-size:14px;color:var(--mut)}
+.grid14{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.dcard{display:block;text-decoration:none;color:#fff;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;min-height:112px}
+.dcard:hover{border-color:var(--sky)}
+.dcard small{color:var(--mut);display:block}
+.dcard strong{display:block;font-size:17px;font-weight:600;margin:2px 0 4px;line-height:1.3}
+.bar{height:6px;border-radius:3px;background:var(--p2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.ph{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;background:var(--p2);color:var(--sky)}
+.ph.g{color:var(--ok)}.ph.x{color:var(--pk)}.ph.m{color:var(--am)}
+.box{border-left:3px solid var(--sky);background:var(--p1);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.box.warn{border-color:var(--pk)}
+.box.ok{border-color:var(--ok)}
+.box.am{border-color:var(--am)}
+.box h4{margin:0 0 4px;font-size:16px}
+.box>:last-child{margin-bottom:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{color:var(--sky);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.hl td{background:color-mix(in srgb,var(--sky) 12%,transparent)}
+td.itm{color:var(--ok)}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:32px;align-items:start}
+.side{position:sticky;top:76px}
+.side .panel{margin-bottom:12px}
+.side ol{margin:0;padding-left:20px;font-size:15px}
+.side ol a{text-decoration:none}
+.sec{border-top:1px solid var(--ln);padding-top:6px;margin-top:26px}
+.sec>h3:first-child{margin-top:.6em}
+.q{background:var(--p1);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q .qt{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;font-weight:400;background:var(--bg)}
+.opts button.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}
+.opts button.w{border-color:var(--pk);background:color-mix(in srgb,var(--pk) 18%,var(--bg))}
+.numrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.numrow input{max-width:200px;margin:0}
+.fb{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--bg);font-size:15.5px}
+.fb.r{border-left:3px solid var(--ok)}.fb.w{border-left:3px solid var(--pk)}
+details{background:var(--p1);border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+.score{font-size:clamp(28px,4vw,40px);font-weight:300}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:30px}
+.pager a{text-decoration:none;padding:12px 16px;border:1px solid var(--ln);border-radius:10px;min-height:44px}
+ul.sum li{margin:4px 0}
+.formula{font-size:18px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin:8px 8px 8px 0;display:inline-block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+code{background:var(--bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.plan{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;margin-top:12px}
+.plan b{white-space:nowrap;color:var(--sky);font-weight:600;font-variant-numeric:tabular-nums}
+.flash{min-height:260px;display:grid;place-items:center;text-align:center;font-size:clamp(20px,2.6vw,28px);padding:28px;cursor:pointer;background:var(--p1);border:1px solid var(--ln);border-radius:16px}
+.flash small{display:block;font-size:14px;color:var(--mut);margin-top:12px}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.boxes div{background:var(--p1);border-radius:8px;padding:6px;text-align:center;font-size:13px;color:var(--mut)}
+.boxes b{display:block;font-size:20px;color:#fff}
+.log{max-height:300px;overflow:auto;font-size:14.5px;background:var(--bg);border-radius:10px;padding:8px 12px}
+.log div{padding:4px 0;border-bottom:1px solid var(--p2)}
+.chain td,.chain th{padding:6px 8px}
+.chain button{min-height:34px;padding:2px 10px;font-size:13.5px}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
+@media(max-width:900px){.lesson{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:700px){.lab{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--sky);flex:none;max-width:45%}.inputs{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:12px max(5vw,16px);border-bottom:1px solid var(--ln);background:var(--p1)}
+.brand{font-size:24px;font-weight:600;color:#fff;text-decoration:none;letter-spacing:-.01em}
+.secs{display:flex;gap:4px;flex-wrap:wrap}
+.secs a{text-decoration:none;color:var(--mut);padding:9px 16px;border-radius:9px;font-size:16px;min-height:44px;display:flex;align-items:center}
+.secs a:hover{color:#fff;background:var(--p2)}.secs a.on{background:var(--sky);color:#06223a;font-weight:600}
+.wide2{max-width:1600px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:4px 0 14px}
+.ctl .grp{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.ctl .grp .small{margin-right:4px}
+.ctl button{min-height:38px;padding:6px 12px;font-size:14px}.ctl button.on,.lcb button.on{background:var(--sky);color:#06223a;border-color:var(--sky)}
+.ctl label{min-width:200px}
+.lcg{display:grid;gap:10px}
+.lct{display:flex;flex-direction:column;background:var(--p1);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.lct.wide{grid-column:span 2}
+.lcb{display:flex;align-items:center;gap:5px;padding:6px 8px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.lcb b{margin-right:auto;cursor:pointer;font-size:15px}.lcb b:hover{color:var(--sky)}.lcb small{font-weight:400;color:var(--mut);font-size:12px;margin-left:6px;white-space:nowrap}
+.lcb button{min-height:32px;padding:3px 9px;font-size:13px}
+.lce{display:none;gap:6px;padding:6px 8px;border-bottom:1px solid var(--ln)}.lce.open{display:flex}.lce input{margin:0}
+.lcc{flex:1;min-height:0}.lcc>div{width:100%;height:100%}
+.hmw{height:calc(100vh - 260px);min-height:480px;background:var(--p1);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.dk .kpi{background:var(--p1);border:1px solid var(--ln);padding:14px 16px}
+a.kpi{text-decoration:none;color:inherit;display:block}a.kpi:hover{border-color:var(--sky)}
+.meter{display:block;height:6px;background:var(--bg);border-radius:3px;margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.chk{list-style:none;padding:0;margin:0}.chk li{padding:8px 0 8px 30px;position:relative;border-bottom:1px solid var(--ln)}.chk li:last-child{border:0}
+.chk li::before{position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;text-align:center;font-size:13px;line-height:20px;font-weight:700}
+.chk li.y::before{content:'✓';background:var(--ok);color:#06223a}.chk li.n::before{content:'!';background:var(--am);color:#06223a}
+.chk a{color:var(--ink)}
+@media(max-width:760px){.lcg{grid-template-columns:1fr!important}.lct.wide{grid-column:auto}.lct{height:420px!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="#dashboard">Trading-Cockpit</a><div class="secs" id="secs"></div></header>
+<nav><div class="scroll" id="nav"></div></nav>
+<main id="view"><section class="band"><div class="wrap"><p>Kurs wird geladen …</p></div></section></main>
+<footer class="band"><div class="wrap">
+<p>Ausbildungsmaterial, keine Anlage- oder Steuerberatung. Alle Kurse, Prämien, Greeks, Wechselkurse und Simulator-Verläufe sind <b>hypothetisch</b> (mit dem Black-Scholes-Modell plausibel gerechnet bzw. zufällig erzeugt) und keine Marktdaten oder HKCM-Prognosen. Produkt-, Gebühren- und Steuerangaben: Stand Recherche Dezember 2026, vor jeder Nutzung an der Originalquelle prüfen. Fortschritt, Karteikarten, Simulator und Journal werden nur in diesem Browser gespeichert.</p>
+</div></footer>
+<script>
+window.K={L:[],M:[],G:[]};
+K.T=(h,rows,stack)=>`<div class="scroll"><table${stack?' class="stack"':''}><thead><tr>${h.map(x=>`<th${x[0]=='#'?' class="n"':''}>${x.replace(/^#/,'')}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${(h[i]||'')[0]=='#'?' class="n"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+K.HYP=`<p class="small">Alle Zahlen in diesen Beispielen sind hypothetisch. Gebühren sind nicht berücksichtigt, sofern nicht erwähnt.</p>`;
+</script>
+<script src="kurs-1.js"></script>
+<script src="kurs-2.js"></script>
+<script src="kurs-3.js"></script>
+<script src="module.js"></script>
+<script src="kurs-4.js"></script>
+<script src="kurs-5.js"></script>
+<script src="kurs-6.js"></script>
+<script src="kurs-7.js"></script>
+<script>
+{
+const {L,M,G}=K;
+/* ---------- Speicher ---------- */
+const KEY='opt14-v1';
+let st={scores:{},journal:[],cards:{},train:{n:0,r:0},sim:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=(x,d=2)=>{if(!isFinite(x))return '–';const s=Math.abs(x).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'’');return (x<0&&+Math.abs(x).toFixed(d)!==0?'−':'')+s.join('.')};
+const sg=(x,d=2)=>(x>0&&+x.toFixed(d)!==0?'+':'')+f2(x,d);
+const num=v=>parseFloat(String(v).replace(/[’' ]/g,'').replace(',','.').replace('−','-'));
+const $=id=>document.getElementById(id);
+const view=$('view'),nav=$('nav');
+
+/* ---------- Black-Scholes ---------- */
+const N=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const nd=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+function bs(S,K_,days,iv,r,call){
+  if(days<=0.0001){const v=Math.max(call?S-K_:K_-S,0);return {p:v,d:call?(S>K_?1:0):(S<K_?-1:0),g:0,t:0,v:0}}
+  const T=days/365,v=Math.max(iv,.005),sq=Math.sqrt(T);
+  const d1=(Math.log(S/K_)+(r+v*v/2)*T)/(v*sq),d2=d1-v*sq,df=Math.exp(-r*T);
+  const p=call?S*N(d1)-K_*df*N(d2):K_*df*N(-d2)-S*N(-d1);
+  const th=(-S*nd(d1)*v/(2*sq)+(call?-r*K_*df*N(d2):r*K_*df*N(-d2)))/365;
+  return {p:Math.max(p,0),d:call?N(d1):N(d1)-1,g:nd(d1)/(S*v*sq),t:th,v:S*nd(d1)*sq/100};
+}
+
+/* ---------- Diagramm-Helfer ---------- */
+function lineChart(svg,o){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const narrow=W<520,ml=narrow?52:66,mr=o.labels===false?14:(narrow?58:84),mt=18,mb=40;
+  const all=o.series.flatMap(s=>s.pts);let x0=o.x0??Math.min(...all.map(p=>p[0])),x1=o.x1??Math.max(...all.map(p=>p[0]));
+  let y0=o.y0??Math.min(...all.map(p=>p[1])),y1=o.y1??Math.max(...all.map(p=>p[1]));if(y1-y0<1e-9){y1+=1;y0-=1}const pad=(y1-y0)*.08;if(o.y0==null)y0-=pad;if(o.y1==null)y1+=pad;
+  const sx=x=>ml+(x-x0)/(x1-x0)*(W-ml-mr),sy=y=>mt+(y1-y)/(y1-y0)*(H-mt-mb);
+  const nt=narrow?4:6;let g='';
+  const fx=o.xf||(x=>f2(x,Math.abs(x1-x0)>50?0:1)),fy=o.yf||(y=>f2(y,Math.abs(y1-y0)>20?0:2));
+  if(o.band)for(const b of o.band){const a=Math.max(b.a,y0),c=Math.min(b.b,y1);if(c>a)g+=`<rect x="${ml}" width="${W-ml-mr}" y="${sy(c)}" height="${sy(a)-sy(c)}" fill="${b.c}" opacity=".12"/>`}
+  for(let i=0;i<=nt;i++){const x=x0+(x1-x0)*i/nt;g+=`<text x="${sx(x)}" y="${H-18}" text-anchor="middle">${fx(x)}</text>`}
+  for(let i=0;i<=4;i++){const y=y0+(y1-y0)*i/4;g+=`<line x1="${ml}" x2="${W-mr}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--ln)" stroke-dasharray="3 4"/><text x="${ml-8}" y="${sy(y)+5}" text-anchor="end">${fy(y)}</text>`}
+  if(o.zero&&y0<0&&y1>0)g+=`<line x1="${ml}" x2="${W-mr}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--mut)"/>`;
+  if(o.xl)g+=`<text x="${W-mr}" y="${H-1}" text-anchor="end">${o.xl}</text>`;
+  if(o.yl)g+=`<text x="${ml}" y="${mt-4}" text-anchor="start">${o.yl}</text>`;
+  for(const v of o.vl||[]){if(v.x<x0||v.x>x1)continue;g+=`<line x1="${sx(v.x)}" x2="${sx(v.x)}" y1="${mt}" y2="${H-mb}" stroke="${v.c||'var(--mut)'}" stroke-dasharray="2 4"/>${v.t?`<text x="${sx(v.x)+5}" y="${mt+14+(v.dy||0)}" style="fill:${v.c||'var(--mut)'}">${v.t}</text>`:''}`}
+  for(const v of o.hl||[]){if(v.y<y0||v.y>y1)continue;g+=`<line x1="${ml}" x2="${W-mr}" y1="${sy(v.y)}" y2="${sy(v.y)}" stroke="${v.c}" stroke-dasharray="6 4"/>${v.t?`<text x="${ml+6}" y="${sy(v.y)-6}" style="fill:${v.c}">${v.t}</text>`:''}`}
+  const lab=[];
+  for(const s of o.series){const pts=s.pts.filter(p=>isFinite(p[1]));if(!pts.length)continue;
+    g+=`<path d="M${pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" ${s.dash?'stroke-dasharray="5 4"':''}/>`;
+    if(s.t&&o.labels!==false){const l=pts[pts.length-1];lab.push({y:sy(l[1]),x:sx(l[0])+6,t:s.t,c:s.c})}}
+  lab.sort((a,b)=>a.y-b.y);for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<16)lab[i].y=lab[i-1].y+16;
+  for(const l of lab)g+=`<text x="${l.x}" y="${l.y+5}" style="fill:${l.c}">${l.t}</text>`;
+  for(const d of o.dots||[]){if(d.x<x0||d.x>x1)continue;g+=`<circle cx="${sx(d.x)}" cy="${sy(d.y)}" r="${d.r||5}" fill="${d.c||'#fff'}" stroke="var(--bg)" stroke-width="2"/>${d.t?`<text x="${sx(d.x)+(d.al=='end'?-9:9)}" y="${sy(d.y)+(d.dy??-9)}" text-anchor="${d.al||'start'}" style="fill:#fff">${d.t}</text>`:''}`}
+  svg.innerHTML=g;
+}
+const obs=[];function watch(el,fn){const ro=new ResizeObserver(()=>{if(!document.body.contains(el)){ro.disconnect();return}fn()});ro.observe(el);obs.push(ro)}
+const clearObs=()=>{while(obs.length)obs.pop().disconnect()};
+
+/* ---------- Navigation ---------- */
+const done=k=>(st.scores[k]||0)>=.8;
+const units=[...Array.from({length:L.length-1},(_,i)=>({key:String(i+1),h:'tag-'+(i+1),u:L[i+1],lab:'Tag '+(i+1)})),...M.map(m=>({key:'m-'+m.id,h:'modul-'+m.id,u:m,lab:'Modul '+m.id.toUpperCase()}))].filter(x=>x.u);
+function navHTML(cur){
+  const items=[['start','Übersicht'],'|',...units.map(x=>[x.h,x.lab,x.key]),'|',['simulator','Simulator'],['trainer','Rechentrainer'],['karten','Karteikarten'],['werkzeuge','Werkzeuge'],['formeln','Formeln'],['ibkr','IBKR &amp; Produkte'],['glossar','Glossar']];
+  nav.innerHTML=items.map(it=>it=='|'?'<span class="sep"></span>':`<a href="#${it[0]}" class="${it[0]==cur?'on':''}">${it[1]}${it[2]&&done(it[2])?' <span class="dot" aria-label="bestanden"></span>':''}</a>`).join('');
+  const a=nav.querySelector('.on');if(a)a.scrollIntoView({block:'nearest',inline:'center'});
+}
+function route(){
+  clearObs();
+  const h=(location.hash||'#dashboard').slice(1);
+  const sec=h=='dashboard'?'d':h=='kurse'?'k':h=='journal'?'j':h=='news'?'n':h=='zonen'?'z':'l';
+  $('secs').innerHTML=[['dashboard','Dashboard','d'],['kurse','Kurse','k'],['news','News','n'],['zonen','Zonen','z'],['start','Learning','l'],['journal','Journal','j']].map(([r,t,k])=>`<a href="#${r}" class="${sec==k?'on':''}">${t}</a>`).join('');
+  nav.parentElement.style.display=sec=='l'?'':'none';if(sec=='l')navHTML(h);
+  const u=units.find(x=>x.h==h);
+  if(h=='dashboard')renderDash();
+  else if(h=='kurse')renderKurse();
+  else if(h=='journal')renderJournal();
+  else if(h=='news')renderNews();
+  else if(h=='zonen')renderZonen();
+  else if(u)renderUnit(u);
+  else if(h=='werkzeuge')renderTools();
+  else if(h=='simulator')renderSim();
+  else if(h=='trainer')renderTrainer();
+  else if(h=='karten')renderCards();
+  else if(h=='formeln')view.innerHTML=`<section class="band"><div class="wrap"><h2>Formelsammlung</h2><p class="small">S = Kurs des Basiswerts, K = Strike, P = Prämie je Aktie bzw. Punkt, M = Multiplikator, n = Anzahl Kontrakte.</p>${K.formeln}</div></section>`;
+  else if(h=='ibkr')view.innerHTML=K.ibkr;
+  else if(h=='glossar')renderGloss();
+  else renderStart();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- Payoff-Labor ---------- */
+function labHTML(id,o={}){return `<div class="lab">
+<div class="panel"><div class="fig" id="${id}f"><svg></svg></div><p class="small" id="${id}cap"></p></div>
+<div class="panel"><div class="seg" role="group" aria-label="Optionstyp"><button id="${id}tc" class="${o.put?'':'sel'}">Long Call</button><button id="${id}tp" class="${o.put?'sel':''}">Long Put</button></div>
+<div class="inputs" style="margin-top:12px">
+<label>Kurs heute<input id="${id}s" type="number" step="0.01" value="${o.S??100}"></label>
+<label>Strike<input id="${id}k" type="number" step="0.5" value="${o.K??105}"></label>
+<label>Prämie je Aktie<input id="${id}p" type="number" step="0.01" value="${o.P??3}"></label>
+<label>Multiplikator<input id="${id}m" type="number" step="1" value="${o.M??100}"></label>
+<label>Kontrakte<input id="${id}n" type="number" step="1" min="1" value="1"></label>
+<label>Gebühren total<input id="${id}fee" type="number" step="0.1" value="0"></label>
+<label class="full">Kurs am Verfall: <b id="${id}xv"></b><input id="${id}x" type="range" min="0" max="200" step="0.1" value="${o.X??115}"></label>
+</div>
+<div class="kpis"><div class="kpi"><span>Einsatz = max. Verlust</span><b id="${id}o1"></b></div><div class="kpi"><span>Break-even</span><b id="${id}o2"></b></div><div class="kpi"><span>G/V am Verfall</span><b id="${id}o3"></b></div><div class="kpi"><span>Rendite auf Einsatz</span><b id="${id}o4"></b></div></div>
+</div></div>`}
+function bindLab(id,o={}){
+  let call=!o.put;const g=s=>$(id+s),svg=g('f').querySelector('svg');
+  function draw(){
+    if(!g('s'))return;
+    const S=num(g('s').value)||0,Kk=num(g('k').value)||0,P=num(g('p').value)||0,Mu=num(g('m').value)||1,n=Math.max(1,num(g('n').value)||1),fee=num(g('fee').value)||0;
+    const lo=Math.max(0,Math.min(S,Kk)*.8),hi=Math.max(S,Kk)*1.2;const xr=g('x');xr.min=lo.toFixed(1);xr.max=hi.toFixed(1);
+    let X=num(xr.value);if(X<lo||X>hi){X=call?Kk+P*3:Kk-P*3;X=Math.min(hi,Math.max(lo,X));xr.value=X}
+    const pl=x=>((call?Math.max(x-Kk,0):Math.max(Kk-x,0))-P)*Mu*n-fee;
+    const be=call?Kk+P+fee/(Mu*n):Kk-P-fee/(Mu*n),cost=P*Mu*n+fee,v=pl(X);
+    g('o1').textContent=f2(cost);g('o2').textContent=f2(be);g('o3').textContent=sg(v);g('o3').className=v>=0?'pos':'neg';g('o4').textContent=cost?sg(v/cost*100,0)+' %':'–';g('o4').className=v>=0?'pos':'neg';g('xv').textContent=f2(X);
+    g('cap').textContent=`${call?'Long Call':'Long Put'}: ${n} × Strike ${f2(Kk)} zu ${f2(P)}, Multiplikator ${Mu}. Gewinn/Verlust am Verfall in der Währung der Prämie. Hypothetische Werte.`;
+    const pts=[];for(let i=0;i<=160;i++){const x=lo+(hi-lo)*i/160;pts.push([x,pl(x)])}
+    lineChart(svg,{series:[{pts:pts.map(p=>[p[0],Math.max(p[1],0)]),c:'var(--sky)',w:3},{pts:pts.map(p=>[p[0],Math.min(p[1],0)]),c:'var(--pk)',w:3}],labels:false,zero:true,
+      band:[{a:0,b:1e12,c:'var(--sky)'},{a:-1e12,b:0,c:'var(--pk)'}],
+      vl:[{x:S,t:'heute '+f2(S)},{x:Kk,t:'Strike',dy:18}],dots:[...(be>lo&&be<hi?[{x:be,y:0,t:'BE '+f2(be),al:call?'start':'end',dy:-10}]:[]),{x:X,y:v,r:7,c:v>=0?'var(--sky)':'var(--pk)',t:sg(v),al:X>(lo+hi)/2?'end':'start',dy:v>=0?-12:22}],
+      xl:'Kurs am Verfall',yl:'G/V'});
+  }
+  g('tc').onclick=()=>{call=true;g('tc').className='sel';g('tp').className='';draw()};
+  g('tp').onclick=()=>{call=false;g('tp').className='sel';g('tc').className='';draw()};
+  for(const k of ['s','k','p','m','n','fee','x'])g(k).addEventListener('input',draw);
+  watch(g('f'),draw);draw();
+}
+
+/* ---------- Visualisierungen pro Lektion ---------- */
+const seg2=(a,b,ida,idb)=>`<div class="seg"><button id="${ida}" class="sel">${a}</button><button id="${idb}">${b}</button></div>`;
+function tog(ida,idb,set,d){$(ida).onclick=()=>{set(true);$(ida).className='sel';$(idb).className='';d()};$(idb).onclick=()=>{set(false);$(idb).className='sel';$(ida).className='';d()}}
+const VIZ={
+ payoff:{h:'Interaktiv: Payoff am Verfall',html:()=>labHTML('vz'),bind:()=>bindLab('vz')},
+ payoffput:{h:'Interaktiv: Payoff-Labor',html:()=>labHTML('vz',{put:1,S:450,K:440,P:6.5,X:425}),bind:()=>bindLab('vz',{put:1})},
+ money:{h:'Interaktiv: Moneyness-Leiter',html:()=>`<div class="panel"><label>Kurs des Basiswerts: <b id="mzv"></b><input type="range" id="mz" min="80" max="120" step="0.5" value="100"></label><p class="small">Strikes 90 bis 110, 30 Tage, IV 30 %. Grün = im Geld. Hebel (Omega) = Delta × Kurs ÷ Prämie: um so viele Prozent bewegt sich die Option ungefähr, wenn der Basiswert 1 % steigt.</p><div id="mzt"></div></div>`,
+  bind:()=>{const d=()=>{const S=num($('mz').value);$('mzv').textContent=f2(S);$('mzt').innerHTML=K.T(['#Strike','Call','#Prämie','#Inn. Wert','#Zeitwert','#Delta','#Hebel','Put','#Prämie','#Zeitwert'],[90,95,100,105,110].map(k=>{const c=bs(S,k,30,.3,.04,true),p=bs(S,k,30,.3,.04,false);const mc=Math.abs(S-k)<1?'ATM':S>k?'ITM':'OTM',mp=Math.abs(S-k)<1?'ATM':S<k?'ITM':'OTM';return [k,`<b class="${mc=='ITM'?'pos':''}">${mc}</b>`,f2(c.p),f2(Math.max(S-k,0)),f2(c.p-Math.max(S-k,0)),c.d.toFixed(2),f2(c.d*S/c.p,1),`<b class="${mp=='ITM'?'pos':''}">${mp}</b>`,f2(p.p),f2(p.p-Math.max(k-S,0))]}))};$('mz').oninput=d;d()}},
+ tv:{h:'Interaktiv: Optionspreis vor dem Verfall',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="tvf"><svg></svg></div></div><div class="panel">${seg2('Call','Put','tvc','tvp')}<label style="margin-top:12px">Implizite Volatilität: <b id="tvv"></b><input type="range" id="tvi" min="10" max="80" value="30"></label><p class="small">Strike 100. Die Linien zeigen den Modellpreis bei 90, 30 und 7 Tagen Restlaufzeit; die weisse Linie ist der Wert am Verfall (nur innerer Wert). Der Abstand dazwischen ist der Zeitwert: am Strike am grössten, mit der Zeit schrumpfend. Erhöhe die IV und beobachte, wie alle Kurven nach oben wandern.</p></div></div>`,
+  bind:()=>{let c=true;const d=()=>{const iv=num($('tvi').value)/100;$('tvv').textContent=Math.round(iv*100)+' %';const S=[];for(let x=70;x<=130;x+=1)S.push(x);
+   lineChart($('tvf').querySelector('svg'),{series:[[90,'var(--sky)','90 T.'],[30,'var(--am)','30 T.'],[7,'var(--pk)','7 T.']].map(([dd,col,t])=>({pts:S.map(x=>[x,bs(x,100,dd,iv,.04,c).p]),c:col,t})).concat([{pts:S.map(x=>[x,Math.max(c?x-100:100-x,0)]),c:'#fff',w:4,t:'Verfall'}]),y0:0,vl:[{x:100,t:'Strike'}],xl:'Kurs',yl:'Optionspreis'})};
+   tog('tvc','tvp',v=>c=v,d);$('tvi').oninput=d;watch($('tvf'),d)}},
+ delta:{h:'Interaktiv: Delta je nach Kurs und Laufzeit',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="dlf"><svg></svg></div></div><div class="panel">${seg2('Call','Put','dlc','dlp')}<label style="margin-top:12px">Kurs zum Ablesen: <b id="dlv"></b><input type="range" id="dls" min="70" max="130" value="105"></label><div id="dlo"></div><p class="small">Strike 100, IV 30 %. Je kürzer die Laufzeit, desto steiler die Kurve: Kurz vor Verfall springt Delta fast von 0 auf 1. Lange Laufzeiten haben ein ruhigeres Delta.</p></div></div>`,
+  bind:()=>{let c=true;const d=()=>{const s0=num($('dls').value);$('dlv').textContent=f2(s0,0);const S=[];for(let x=70;x<=130;x+=.5)S.push(x);const DT=[[90,'var(--sky)','90 T.'],[30,'var(--am)','30 T.'],[7,'var(--pk)','7 T.']];
+   lineChart($('dlf').querySelector('svg'),{series:DT.map(([dd,col,t])=>({pts:S.map(x=>[x,bs(x,100,dd,.3,.04,c).d]),c:col,t})),y0:c?0:-1,y1:c?1:0,vl:[{x:100,t:'Strike'},{x:s0,c:'#fff'}],dots:DT.map(([dd,col])=>({x:s0,y:bs(s0,100,dd,.3,.04,c).d,c:col})),xl:'Kurs',yl:'Delta',yf:y=>y.toFixed(2)});
+   $('dlo').innerHTML='<div class="kpis">'+DT.map(([dd,,t])=>`<div class="kpi"><span>${t}</span><b>${bs(s0,100,dd,.3,.04,c).d.toFixed(2)}</b></div>`).join('')+'</div>'};
+   tog('dlc','dlp',v=>c=v,d);$('dls').oninput=d;watch($('dlf'),d)}},
+ gamma:{h:'Interaktiv: Gamma ist am Strike und kurz vor Verfall am höchsten',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="gmf"><svg></svg></div></div><div class="panel"><label>Kurssprung testen: <b id="gmv"></b><input type="range" id="gms" min="-6" max="6" step="0.5" value="2"></label><div id="gmo"></div><p class="small">ATM-Call, Kurs 100, IV 30 %. Gleicher Kurssprung, unterschiedliche Laufzeit: Bei 2 Tagen ändert sich das Delta viel stärker als bei 60 Tagen.</p></div></div>`,
+  bind:()=>{const d=()=>{const j=num($('gms').value);$('gmv').textContent=sg(j,1);const S=[];for(let x=80;x<=120;x+=.25)S.push(x);const DT=[[60,'var(--sky)','60 T.'],[14,'var(--am)','14 T.'],[2,'var(--pk)','2 T.']];
+   lineChart($('gmf').querySelector('svg'),{series:DT.map(([dd,col,t])=>({pts:S.map(x=>[x,bs(x,100,dd,.3,.04,true).g]),c:col,t})),y0:0,vl:[{x:100,t:'Strike'}],xl:'Kurs',yl:'Gamma',yf:y=>y.toFixed(3)});
+   $('gmo').innerHTML=K.T(['Laufzeit','#Δ vorher','#Δ nachher','#Preis vorher','#Preis nachher'],DT.map(([dd,,t])=>{const a=bs(100,100,dd,.3,.04,true),b=bs(100+j,100,dd,.3,.04,true);return [t,a.d.toFixed(2),b.d.toFixed(2),f2(a.p),f2(b.p)]}))};$('gms').oninput=d;watch($('gmf'),d)}},
+ theta:{h:'Interaktiv: Zeitwertverlust bis zum Verfall',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="thf"><svg></svg></div></div><div class="panel"><label>Restlaufzeit ablesen: <b id="thv"></b><input type="range" id="ths" min="1" max="120" value="45"></label><div id="tho"></div><p class="small">Kurs bleibt bei 100, IV 30 %. Der Wert schmilzt am Anfang langsam und in den letzten Wochen steil. Theta in % des Preises ist bei OTM-Optionen am höchsten.</p></div></div>`,
+  bind:()=>{const d=()=>{const t0=num($('ths').value);$('thv').textContent=t0+' Tage';const D=[];for(let x=120;x>=0;x-=1)D.push(x);const KS=[[95,'var(--ok)','ITM 95'],[100,'var(--sky)','ATM 100'],[105,'var(--pk)','OTM 105']];
+   lineChart($('thf').querySelector('svg'),{series:KS.map(([k,col,t])=>({pts:D.map(x=>[-x,bs(100,k,x,.3,.04,true).p]),c:col,t})),y0:0,vl:[{x:-30,t:'30 Tage'},{x:-t0,c:'#fff'}],xf:x=>f2(-x,0),xl:'Tage bis Verfall',yl:'Call-Preis'});
+   $('tho').innerHTML=K.T(['Call','#Preis','#Theta/Tag','#in % vom Preis'],KS.map(([k,,t])=>{const a=bs(100,k,t0,.3,.04,true);return [t,f2(a.p),a.t.toFixed(3),f2(-a.t/a.p*100,2)+' %']}))};$('ths').oninput=d;watch($('thf'),d)}},
+ vega:{h:'Interaktiv: Wie die IV den Preis bestimmt',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="vgf"><svg></svg></div></div><div class="panel"><div class="inputs"><label>Kurs<input id="vgS" type="number" value="100"></label><label>Tage<input id="vgD" type="number" value="30"></label><label class="full">IV: <b id="vgv"></b><input type="range" id="vgi" min="10" max="90" value="30"></label></div><div id="vgo"></div></div></div>`,
+  bind:()=>{const d=()=>{const S=num($('vgS').value)||100,D=Math.max(1,num($('vgD').value)||30),iv=num($('vgi').value)/100;$('vgv').textContent=Math.round(iv*100)+' %';const I=[];for(let x=10;x<=90;x+=1)I.push(x);
+   const DT=[[90,'var(--sky)','90 T.'],[30,'var(--am)','30 T.'],[7,'var(--pk)','7 T.']];
+   lineChart($('vgf').querySelector('svg'),{series:DT.map(([dd,col,t])=>({pts:I.map(x=>[x,bs(100,100,dd,x/100,.04,true).p]),c:col,t})),y0:0,vl:[{x:iv*100,c:'#fff',t:'IV'}],xl:'IV in %',yl:'ATM-Call (Kurs 100)',xf:x=>f2(x,0)});
+   const mv=S*iv*Math.sqrt(D/365),a=bs(S,S,D,iv,.04,true);
+   $('vgo').innerHTML=`<div class="kpis"><div class="kpi"><span>Erwartete Bewegung (1 σ)</span><b>±${f2(mv)}</b></div><div class="kpi"><span>Spanne</span><b>${f2(S-mv,1)}–${f2(S+mv,1)}</b></div><div class="kpi"><span>ATM-Call / Vega</span><b>${f2(a.p)} / ${a.v.toFixed(3)}</b></div></div><p class="small">Etwa 68 % der Fälle bleiben laut Modell innerhalb ±1 σ. Prüfe, ob dein Kursziel darin liegt. Die Kurven zeigen: Lange Laufzeiten reagieren viel stärker auf IV-Änderungen (grösseres Vega).</p>`};
+   ['vgS','vgD','vgi'].forEach(i=>$(i).oninput=d);watch($('vgf'),d)}},
+ chain:{h:'Interaktiv: Übungs-Optionskette',html:()=>`<div class="panel"><div class="inputs auto"><label>Typ<select id="chT"><option value="c">Calls</option><option value="p">Puts</option></select></label><label>Kurs<input id="chS" type="number" value="182.40" step="0.1"></label><label>Tage bis Verfall<input id="chD" type="number" value="45"></label><label>IV %<input id="chI" type="number" value="32"></label><label>Strike-Abstand<input id="chK" type="number" value="5"></label><label>Liquidität<select id="chL"><option value="1">gut (ETF)</option><option value="2" selected>mittel (Aktie)</option><option value="4">schwach</option></select></label></div><p class="small">Bid/Ask, Volumen und Open Interest sind simuliert: Spreads werden weiter, je weiter der Strike vom Kurs entfernt ist. Klicke eine Zeile, um sie auszuwerten.</p><div id="chO"></div><div id="chX"></div></div>`,
+  bind:()=>{let sel=null;const d=()=>{const c=$('chT').value=='c',S=num($('chS').value),D=Math.max(1,num($('chD').value)),iv=num($('chI').value)/100,st_=num($('chK').value)||5,lq=num($('chL').value);
+   if(!(S>0&&iv>0)){$('chO').innerHTML='<p>Bitte positive Werte eingeben.</p>';return}
+   const k0=Math.round(S/st_)*st_,ks=[];for(let i=-5;i<=5;i++)ks.push(+(k0+i*st_).toFixed(2));
+   const rows=ks.map(k=>{const o=bs(S,k,D,iv,.04,c),m=Math.abs(Math.log(k/S));const half=Math.max(.01,o.p*(.004+m*.25)*lq+.01*lq);const bid=Math.max(0,Math.floor((o.p-half)*20)/20),ask=Math.ceil((o.p+half)*20)/20;const mid=(bid+ask)/2,oi=Math.round(6000*Math.exp(-m*m*900)/lq),vol=Math.round(oi*.15);return {k,o,bid,ask,mid,sp:mid?(ask-bid)/mid*100:0,oi,vol}});
+   $('chO').innerHTML=`<div class="scroll"><table class="chain"><thead><tr><th class="n">Strike</th><th class="n">Bid</th><th class="n">Ask</th><th class="n">Spread %</th><th class="n">Delta</th><th class="n">Theta</th><th class="n">Vol.</th><th class="n">OI</th><th class="n">BE Verfall</th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-i="${i}" class="${sel===i?'hl':''}" style="cursor:pointer"><td class="n ${(c?S>r.k:S<r.k)?'itm':''}">${f2(r.k,st_<1?1:0)}</td><td class="n">${f2(r.bid)}</td><td class="n">${f2(r.ask)}</td><td class="n ${r.sp>10?'neg':r.sp>5?'amb':''}">${f2(r.sp,1)}</td><td class="n">${r.o.d.toFixed(2)}</td><td class="n">${r.o.t.toFixed(3)}</td><td class="n">${f2(r.vol,0)}</td><td class="n">${f2(r.oi,0)}</td><td class="n">${f2(c?r.k+r.ask:r.k-r.ask)}</td></tr>`).join('')}</tbody></table></div>`;
+   $('chO').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>{sel=+tr.dataset.i;d()});
+   if(sel!=null){const r=rows[sel],be=c?r.k+r.ask:r.k-r.ask;$('chX').innerHTML=`<div class="box ok"><h4>Auswahl: ${c?'Call':'Put'} ${f2(r.k,st_<1?1:0)}, ${D} Tage</h4>Einsatz bei Kauf am Ask: <b>${f2(r.ask*100)}</b> pro Kontrakt; Kauf zum Mid spart ${f2((r.ask-r.mid)*100)}. Break-even am Verfall ${f2(be)} (${sg((be/S-1)*100,1)} % vom Kurs). Theta kostet ${f2(-r.o.t*100)} pro Tag. Spread ${f2(r.sp,1)} %: ${r.sp<=5?'gut handelbar':r.sp<=10?'grenzwertig':'meiden'}. OI ${f2(r.oi,0)}: ${r.oi>=500?'ausreichend':r.oi>=100?'dünn':'zu dünn'}.</div>`}else $('chX').innerHTML=''};
+   ['chT','chS','chD','chI','chK','chL'].forEach(i=>$(i).oninput=()=>{sel=null;d()});d()}},
+ grid:{h:'Interaktiv: Szenario-Matrix (Kurs × Zeit)',html:()=>gridHTML('gd'),bind:()=>bindGrid('gd')},
+ sim:{h:'Jetzt im Simulator üben',html:()=>`<div class="box ok"><h4>Trade-Simulator</h4>Im <a href="#simulator">Simulator</a> spielst du Swing-Trades Tag für Tag durch: Plan festlegen, Kontrakt aus einer Kette wählen, Tage vorspulen, nach Plan aussteigen, Ergebnis ins Journal übernehmen. Zufällige Verläufe, nichts davon ist echt.</div>`,bind:()=>{}}
+};
+function gridHTML(id){return `<div class="panel"><div class="inputs auto"><label>Typ<select id="${id}T"><option value="c">Call</option><option value="p">Put</option></select></label><label>Kurs heute<input id="${id}S" type="number" value="500"></label><label>Strike<input id="${id}K" type="number" value="510"></label><label>Tage bis Verfall<input id="${id}D" type="number" value="60"></label><label>IV %<input id="${id}I" type="number" value="18"></label><label>IV-Änderung (Pkt.)<input id="${id}V" type="number" value="0"></label><label>Kaufpreis (leer = Modell)<input id="${id}P" type="number" placeholder="Modell"></label><label>Kursschritt %<input id="${id}St" type="number" value="2" step="0.5"></label><label>Tage-Schritt<input id="${id}Ds" type="number" value="10"></label><label>Kontrakte × Mult.<input id="${id}M" type="number" value="100"></label></div><div id="${id}O"></div></div>`}
+function bindGrid(id){const g=s=>$(id+s);const d=()=>{const c=g('T').value=='c',S=num(g('S').value),Kk=num(g('K').value),D=num(g('D').value),iv=num(g('I').value)/100,dv=(num(g('V').value)||0)/100,stp=(num(g('St').value)||2)/100,ds=Math.max(1,num(g('Ds').value)||10),Mu=num(g('M').value)||100;
+  if(!(S>0&&Kk>0&&D>0&&iv>0)){g('O').innerHTML='<p>Bitte positive Werte eingeben.</p>';return}
+  const p0=num(g('P').value)>0?num(g('P').value):bs(S,Kk,D,iv,.04,c).p;const days=[];for(let t=0;t<D;t+=ds)days.push(t);days.push(D);
+  const lv=[];for(let i=3;i>=-3;i--)lv.push(S*(1+i*stp));
+  g('O').innerHTML=`<p class="small">Kaufpreis ${f2(p0)} (Einsatz ${f2(p0*Mu)}). Zellen: G/V der Position und in %. Ab dem ersten Tag mit IV ${f2((iv+dv)*100,1)} %.</p><div class="scroll"><table><thead><tr><th class="n">Kurs</th>${days.map(t=>`<th class="n">${t==0?'heute':t==D?'Verfall':'+'+t+' T.'}</th>`).join('')}</tr></thead><tbody>${lv.map(s=>`<tr><td class="n"><b>${f2(s)}</b> <span class="small">${sg((s/S-1)*100,0)}%</span></td>${days.map(t=>{const v=bs(s,Kk,D-t,t==0?iv:iv+dv,.04,c).p,pl=(v-p0)*Mu;return `<td class="n ${pl>=0?'pos':'neg'}">${sg(pl,0)}<br><span class="small">${sg((v/p0-1)*100,0)} %</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`};
+  ['T','S','K','D','I','V','P','St','Ds','M'].forEach(k=>g(k).oninput=d);d()}
+
+/* ---------- Rechentrainer: Aufgabengeneratoren ---------- */
+const R=(a,b,s=1)=>+(Math.round((a+Math.random()*(b-a))/s)*s).toFixed(4),pick=a=>a[Math.floor(Math.random()*a.length)];
+const GEN={
+ kosten:{t:'Kosten und Währung',f:()=>{const eur=Math.random()<.35,p=eur?R(20,180,1):R(.5,12,.05),m=eur?pick([5,1]):100,n=R(1,5),fx=eur?R(.9,.98,.01):R(.76,.92,.01),a=p*m*n*fx;return {q:`${n} Kontrakt(e) zu ${eur?f2(p,0)+' Punkten, Multiplikator EUR '+m:'USD '+f2(p)+', Multiplikator 100'}. ${eur?'EUR':'USD'}/CHF ${fx.toFixed(2)} (hypothetisch). Kosten in CHF?`,a,tol:.02,s:`${f2(p)} × ${m} × ${n} = ${eur?'EUR':'USD'} ${f2(p*m*n)}; × ${fx.toFixed(2)} = <b>CHF ${f2(a)}</b>.`}}},
+ payoff:{t:'G/V am Verfall',f:()=>{const c=Math.random()<.5,K_=R(40,300,5),p=R(1,K_*.06,.05),n=R(1,4),x=+(K_+(c?1:-1)*R(-p*.8,p*3,.5)).toFixed(2),iv_=Math.max(c?x-K_:K_-x,0),a=(iv_-p)*100*n;return {q:`Long ${c?'Call':'Put'} Strike ${f2(K_,0)}, Prämie ${f2(p)}, ${n} Kontrakt(e), Multiplikator 100. Kurs am Verfall ${f2(x)}. G/V total?`,a,tol:.5,s:`Innerer Wert = ${c?`max(${f2(x)} − ${f2(K_,0)}, 0)`:`max(${f2(K_,0)} − ${f2(x)}, 0)`} = ${f2(iv_)}. (${f2(iv_)} − ${f2(p)}) × 100 × ${n} = <b>${sg(a)}</b>.`}}},
+ be:{t:'Break-even',f:()=>{const c=Math.random()<.5,K_=R(20,600,5),p=R(.5,K_*.05,.05),fee=Math.random()<.4?R(1,4,.5):0,n=fee?R(1,3):1,a=c?K_+p+fee/(100*n):K_-p-fee/(100*n);return {q:`Long ${c?'Call':'Put'} Strike ${f2(K_,0)}, Prämie ${f2(p)}${fee?`, ${n} Kontrakt(e), Gebühren total ${f2(fee)}`:''}. Break-even am Verfall${fee?' inkl. Gebühren':''}? (auf 0.01)`,a,tol:.006,s:`${f2(K_,0)} ${c?'+':'−'} ${f2(p)}${fee?` ${c?'+':'−'} ${f2(fee)} ÷ (100 × ${n})`:''} = <b>${f2(a)}</b>.`}}},
+ money:{t:'Moneyness',f:()=>{const c=Math.random()<.5,K_=R(50,500,5),x=Math.random()<.2?K_:+(K_*(1+R(-.12,.12,.01))).toFixed(2);const r=Math.abs(x-K_)<.005*K_?1:(c?(x>K_?0:2):(x<K_?0:2));return {q:`Basiswert bei ${f2(x)}. Ein ${c?'Call':'Put'} mit Strike ${f2(K_,0)} ist …`,o:['ITM (im Geld)','ATM (am Geld)','OTM (aus dem Geld)'],a:r,s:`${c?'Call':'Put'}: ITM, wenn der Kurs ${c?'über':'unter'} dem Strike liegt. ${f2(x)} vs. ${f2(K_,0)} → <b>${['ITM','ATM','OTM'][r]}</b>.`}}},
+ iwzw:{t:'Innerer Wert und Zeitwert',f:()=>{const c=Math.random()<.5,S=R(40,400,1),K_=+(S*(1+R(-.1,.1,.01))).toFixed(0),o=bs(S,K_,R(10,90),R(.2,.45,.01),.04,c),iv_=Math.max(c?S-K_:K_-S,0),p=+Math.max(o.p,iv_+.05,.1).toFixed(2),a=p-iv_;return {q:`Kurs ${f2(S,0)}. ${c?'Call':'Put'} Strike ${f2(K_,0)} kostet ${f2(p)}. Wie hoch ist der Zeitwert?`,a,tol:.006,s:`Innerer Wert = ${f2(iv_)}. Zeitwert = ${f2(p)} − ${f2(iv_)} = <b>${f2(a)}</b>.`}}},
+ pl:{t:'G/V vor Verfall mit Gebühren',f:()=>{const n=R(1,5),a1=R(.8,15,.05),a2=+(a1*(1+R(-.6,1.2,.05))).toFixed(2),fee=R(1,8,.5),a=(a2-a1)*100*n-fee;return {q:`${n} Optionen zu ${f2(a1)} gekauft und zu ${f2(a2)} verkauft (Multiplikator 100). Gebühren total ${f2(fee)}. Netto-G/V?`,a,tol:.5,s:`(${f2(a2)} − ${f2(a1)}) × 100 × ${n} = ${sg((a2-a1)*100*n)}; − ${f2(fee)} = <b>${sg(a)}</b>.`}}},
+ delta:{t:'Delta-Näherung',f:()=>{const c=Math.random()<.5,d=c?R(.2,.85,.05):-R(.2,.85,.05),p=R(1,12,.1),ds=R(-5,5,.5)||1,a=p+d*ds;return {q:`${c?'Call':'Put'}, Prämie ${f2(p)}, Delta ${d.toFixed(2)}. Der Basiswert bewegt sich um ${sg(ds,1)}. Neue Prämie (Näherung)?`,a,tol:.011,s:`${d.toFixed(2)} × ${sg(ds,1)} = ${sg(d*ds)}; ${f2(p)} ${d*ds>=0?'+':'−'} ${f2(Math.abs(d*ds))} = <b>${f2(a)}</b>.`}}},
+ posdelta:{t:'Positionsdelta',f:()=>{const d=R(.2,.9,.05),n=R(1,8),a=d*100*n;return {q:`${n} Calls mit Delta ${d.toFixed(2)}, Multiplikator 100. Wie vielen Aktien entspricht die Position ungefähr?`,a,tol:.5,s:`${d.toFixed(2)} × 100 × ${n} = <b>${f2(a,0)}</b> Aktienäquivalente.`}}},
+ gamma:{t:'Gamma',f:()=>{const d=R(.3,.6,.05),g=R(.02,.08,.01),ds=R(-4,4,1)||2,p=R(2,8,.1);if(Math.random()<.5){const a=d+g*ds;return {q:`Call: Delta ${d.toFixed(2)}, Gamma ${g.toFixed(2)}. Kurs ${sg(ds,0)}. Neues Delta?`,a,tol:.006,s:`${d.toFixed(2)} + ${g.toFixed(2)} × ${sg(ds,0)} = <b>${a.toFixed(2)}</b>.`}}const a=p+d*ds+.5*g*ds*ds;return {q:`Call ${f2(p)}, Delta ${d.toFixed(2)}, Gamma ${g.toFixed(2)}. Kurs ${sg(ds,0)}. Neue Prämie mit Gamma-Korrektur?`,a,tol:.011,s:`${d.toFixed(2)} × ${sg(ds,0)} + ½ × ${g.toFixed(2)} × ${ds*ds} = ${sg(d*ds+.5*g*ds*ds)} → <b>${f2(a)}</b>.`}}},
+ theta:{t:'Theta',f:()=>{const p=R(2,15,.1),t=R(.03,.25,.01),d=R(2,10),n=R(1,4);if(Math.random()<.5){const a=p-t*d;return {q:`Option ${f2(p)}, Theta −${t.toFixed(2)}. Wert nach ${d} Tagen ohne Kursbewegung (Näherung)?`,a,tol:.011,s:`${f2(p)} − ${d} × ${t.toFixed(2)} = <b>${f2(a)}</b>.`}}const a=t*d*100*n;return {q:`${n} Kontrakt(e), Theta je −${t.toFixed(2)}. Wie viel verliert die Position in ${d} Tagen (positiv eingeben)?`,a,tol:.5,s:`${t.toFixed(2)} × ${d} × 100 × ${n} = <b>${f2(a)}</b>.`}}},
+ vega:{t:'Vega und erwartete Bewegung',f:()=>{if(Math.random()<.5){const v=R(.05,.4,.01),dv=R(-15,12,1)||5,p=R(2,15,.1),a=p+v*dv;return {q:`Option ${f2(p)}, Vega ${v.toFixed(2)}. Die IV ändert sich um ${sg(dv,0)} Punkte. Neuer Preis (nur Vega)?`,a,tol:.011,s:`${v.toFixed(2)} × ${sg(dv,0)} = ${sg(v*dv)} → <b>${f2(a)}</b>.`}}const S=R(50,600,10),iv=R(.15,.6,.05),d=pick([7,14,21,30,45,60]),a=S*iv*Math.sqrt(d/365);return {q:`Kurs ${f2(S,0)}, IV ${Math.round(iv*100)} %, ${d} Tage. Erwartete 1-σ-Bewegung (±)?`,a,tol:Math.max(.06,a*.004),s:`${f2(S,0)} × ${iv.toFixed(2)} × √(${d}/365) = ${f2(S,0)} × ${iv.toFixed(2)} × ${Math.sqrt(d/365).toFixed(4)} = <b>±${f2(a)}</b>.`}}},
+ spread:{t:'Bid/Ask-Spread',f:()=>{const b=R(.5,20,.05),w=R(.05,Math.max(.1,b*.15),.05),a_=b+w,mid=(b+a_)/2,a=(a_-b)/mid*100;return {q:`Bid ${f2(b)}, Ask ${f2(a_)}. Spread in % vom Mid (auf 0.1)?`,a,tol:.06,s:`Mid = ${f2(mid,3)}; (${f2(a_)} − ${f2(b)}) ÷ ${f2(mid,3)} = <b>${f2(a,1)} %</b>.`}}},
+ crv:{t:'Chance/Risiko und Positionsgrösse',f:()=>{if(Math.random()<.5){const acc=R(10,60,5)*1000,r=pick([.5,1,1.5,2]),loss=R(150,900,10),bud=acc*r/100,a=Math.floor(bud/loss);return {q:`Paper-Konto ${f2(acc,0)}, Risiko ${r} % pro Trade. Geschätzter Verlust bis zur Invalidation ${f2(loss,0)} pro Kontrakt. Wie viele Kontrakte maximal?`,a,tol:.01,s:`Budget = ${f2(acc,0)} × ${r} % = ${f2(bud,0)}. ${f2(bud,0)} ÷ ${f2(loss,0)} = ${f2(bud/loss)} → abrunden auf <b>${a}</b>.${a==0?' Also kein Trade oder ein kleineres Produkt.':''}`}}const g=R(200,2000,10),l=R(100,800,10),a=g/l;return {q:`Gewinn beim Ziel ${f2(g,0)}, Verlust beim Stopp ${f2(l,0)}. Chance/Risiko (auf 0.1)?`,a,tol:.06,s:`${f2(g,0)} ÷ ${f2(l,0)} = <b>${f2(a,1)}</b>.`}}},
+ erw:{t:'Erwartungswert',f:()=>{const w=R(30,65,5),ag=R(200,900,10),al=R(100,500,10),a=w/100*ag-(1-w/100)*al;return {q:`Trefferquote ${w} %, Ø Gewinn ${f2(ag,0)}, Ø Verlust ${f2(al,0)}. Erwartungswert pro Trade?`,a,tol:.5,s:`${w} % × ${f2(ag,0)} − ${100-w} % × ${f2(al,0)} = ${f2(w/100*ag)} − ${f2((1-w/100)*al)} = <b>${sg(a)}</b>.`}}},
+ drawdown:{t:'Drawdown',f:()=>{const l=pick([10,15,20,25,30,40,50]),a=(1/(1-l/100)-1)*100;return {q:`Ein Konto verliert ${l} %. Wie viel Prozent Gewinn braucht es, um wieder auf den Ausgangswert zu kommen? (auf 0.1)`,a,tol:.06,s:`1 ÷ (1 − ${l/100}) − 1 = <b>${f2(a,1)} %</b>.`}}}
+};
+/* ---------- Chartanalyse: Rechentrainer ---------- */
+Object.assign(GEN,{
+ fibret:{t:'Fibonacci-Retracement',f:()=>{const up=Math.random()<.5,a=R(50,600,1),len=R(a*.04,a*.15,.5),b=up?a+len:a-len,r=pick([.382,.5,.618,.786]),x=up?b-len*r:b+len*r;return {q:`${up?'Anstieg':'Rückgang'} von ${f2(a)} auf ${f2(b)}. Wo liegt das ${f2(r*100,1)}-%-Retracement? (auf 0.01)`,a:x,tol:.02,s:`Länge ${f2(len)}; ${f2(len)} × ${r} = ${f2(len*r)}; ${f2(b)} ${up?'−':'+'} ${f2(len*r)} = <b>${f2(x)}</b>.`}}},
+ fibext:{t:'Elliott-Kursziele',f:()=>{const up=Math.random()<.6,s=R(50,500,1),l=R(s*.05,s*.12,.5),e=up?s+l:s-l,w2=up?e-l*pick([.5,.618,.55]):e+l*pick([.5,.618,.55]),m=pick([1,1.618,2.618]),x=up?w2+l*m:w2-l*m;return {q:`Welle 1 von ${f2(s)} bis ${f2(e)}, Welle 2 endet bei ${f2(w2)}. Kursziel Welle 3 bei ${m} × Welle 1? (auf 0.01)`,a:x,tol:.02,s:`Welle 1 = ${f2(l)}; × ${m} = ${f2(l*m)}; ${f2(w2)} ${up?'+':'−'} ${f2(l*m)} = <b>${f2(x)}</b>.`}}},
+ ewregel:{t:'Elliott-Regeln',f:()=>{const o=['Zulässig','Verletzt: Welle 2 unter Start Welle 1','Verletzt: Welle 4 überlappt Welle 1','Verletzt: Welle 3 ist die kürzeste'],t=R(0,2),s=R(80,400,1),l1=R(s*.05,s*.1,.5);
+   if(t==0){const bad=Math.random()<.5,w2=bad?s-R(.5,s*.02,.5):s+l1*R(.3,.85,.01);return {q:`Impuls aufwärts: Welle 1 von ${f2(s)} bis ${f2(s+l1)}. Welle 2 endet bei ${f2(w2)}. Bewertung?`,o,a:bad?1:0,s:bad?`${f2(w2)} liegt unter dem Start von Welle 1 (${f2(s)}): Regel 1 verletzt.`:`Retracement ${f2((s+l1-w2)/l1*100,1)} %, unter 100 %: zulässig.`}}
+   if(t==1){const w2=s+l1*.5,w3=w2+l1*1.618,bad=Math.random()<.5,w4=bad?s+l1-R(.5,l1*.2,.5):s+l1+R(.5,(w3-s-l1)*.6,.5);return {q:`Impuls aufwärts: Welle 1 von ${f2(s)} bis ${f2(s+l1)}, Welle 3 endet bei ${f2(w3)}. Welle 4 endet bei ${f2(w4)}. Bewertung?`,o,a:bad?2:0,s:bad?`${f2(w4)} liegt unter dem Hoch von Welle 1 (${f2(s+l1)}): Überlappung, Regel 3 verletzt (ausser in einer Diagonale).`:`${f2(w4)} bleibt über dem Hoch von Welle 1 (${f2(s+l1)}): zulässig.`}}
+   const a1=R(10,30),a3=R(8,40),a5=R(10,30),bad=a3<a1&&a3<a5;return {q:`Längen im Impuls: Welle 1 = ${a1}, Welle 3 = ${a3}, Welle 5 = ${a5} Punkte. Bewertung?`,o,a:bad?3:0,s:bad?`Welle 3 (${a3}) ist kürzer als Welle 1 und Welle 5: Regel 2 verletzt.`:`Welle 3 ist nicht die kürzeste: zulässig.`}}},
+ vwap:{t:'VWAP',f:()=>{const p=[R(90,110,.1)];p.push(+(p[0]+R(-2,2,.1)).toFixed(1),+(p[0]+R(-2,2,.1)).toFixed(1));const v=[R(1,6)*1000,R(1,6)*1000,R(1,6)*1000],sv=v[0]+v[1]+v[2],a=(p[0]*v[0]+p[1]*v[1]+p[2]*v[2])/sv;return {q:`Drei Kerzen mit typischem Preis ${p.map(x=>f2(x)).join(', ')} und Volumen ${v.map(x=>f2(x,0)).join(', ')}. VWAP? (auf 0.01)`,a,tol:.011,s:`(${p.map((x,i)=>f2(x)+' × '+f2(v[i],0)).join(' + ')}) ÷ ${f2(sv,0)} = <b>${f2(a)}</b>.`}}},
+ rvol:{t:'Relatives Volumen',f:()=>{const avg=R(.8,60,.1),r=R(.4,3.2,.1),v=+(avg*r).toFixed(1),a=v/avg;return {q:`Volumen heute ${f2(v,1)} Mio., Durchschnitt der letzten 20 Tage ${f2(avg,1)} Mio. Relatives Volumen (RVOL, auf 0.01)?`,a,tol:.011,s:`${f2(v,1)} ÷ ${f2(avg,1)} = <b>${f2(a)}</b>${a>=1.5?' (deutlich erhöht)':a<.8?' (unterdurchschnittlich)':''}.`}}},
+ zyklus:{t:'Zyklus-Projektion',f:()=>{const p=R(18,60),t=[0];for(let i=0;i<3;i++)t.push(t[i]+Math.round(p*(1+R(-.12,.12,.01))));const avg=t[3]/3,a=t[3]+avg;return {q:`Zyklustiefs an den Handelstagen ${t.join(', ')}. Wann ist das nächste Tief zu erwarten (Handelstag, auf 1)?`,a,tol:.6,s:`Ø Länge = ${t[3]} ÷ 3 = ${f2(avg,1)}; ${t[3]} + ${f2(avg,1)} = <b>${f2(a,1)}</b>. Zeitfenster ±15 %: ${f2(t[3]+avg*.85,0)} bis ${f2(t[3]+avg*1.15,0)}.`}}}
+});
+
+/* ---------- Chartanalyse: interaktive Grafiken ---------- */
+function synPath(seed,n,start,vol,regime){const r=rng(seed),gs=()=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};const out=[];let S=start,dr=0;
+  for(let i=0;i<n;i++){if(i%regime==0)dr=(r()-.45)*vol*.9;const o=S;S=S*(1+dr+vol*gs());const h=Math.max(o,S)*(1+Math.abs(gs())*vol*.5),l=Math.min(o,S)*(1-Math.abs(gs())*vol*.5);out.push({o,h,l,c:S,v:Math.round((0.6+r()*.8+Math.abs(S/o-1)/vol*.6)*1e6)})}return out}
+function pivots(P,n){const pv=[];for(let i=n;i<P.length-n;i++){let hi=true,lo=true;for(let j=i-n;j<=i+n;j++){if(P[j].c>P[i].c)hi=false;if(P[j].c<P[i].c)lo=false}if(hi)pv.push({i,y:P[i].c,t:'H'});else if(lo)pv.push({i,y:P[i].c,t:'L'})}
+  const cl=[];for(const p of pv){const l=cl[cl.length-1];if(l&&l.t==p.t){if((p.t=='H'&&p.y>l.y)||(p.t=='L'&&p.y<l.y))cl[cl.length-1]=p}else cl.push(p)}return cl}
+Object.assign(VIZ,{
+ struct:{h:'Interaktiv: Marktstruktur erkennen',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="msf"><svg></svg></div></div><div class="panel"><label>Swing-Länge (Kerzen links und rechts): <b id="msv"></b><input type="range" id="mss" min="3" max="10" value="6"></label><button id="msn" style="margin-top:10px">Neuer Kursverlauf</button><div id="mso"></div><p class="small">Zufälliger Übungskurs, keine echten Daten. Ein Swing-Hoch ist ein Schlusskurs, der höher ist als die n Kerzen links und rechts. HH = höheres Hoch, HL = höheres Tief, LH = tieferes Hoch, LL = tieferes Tief. BOS = Bruch der Struktur in Trendrichtung, CHoCH = erster Bruch gegen den Trend. Grössere Swing-Länge = höherer Zeitrahmen.</p></div></div>`,
+  bind:()=>{let seed=Math.floor(Math.random()*1e9);const d=()=>{const n=+$('mss').value;$('msv').textContent=n;const P=synPath(seed,160,100,.008,45),pv=pivots(P,n);
+   let lh=null,ll=null;pv.forEach(p=>{if(p.t=='H'){p.l=lh==null?'H':p.y>lh?'HH':'LH';lh=p.y}else{p.l=ll==null?'L':p.y>ll?'HL':'LL';ll=p.y}});
+   const ev=[];let trend=0,sh=null,sl=null,k=0;for(let i=0;i<P.length;i++){while(k<pv.length&&pv[k].i+n<=i){if(pv[k].t=='H')sh=pv[k];else sl=pv[k];k++}
+     if(sh&&P[i].c>sh.y&&!sh.br){ev.push({x:i,y:P[i].c,t:trend==1?'BOS':'CHoCH',c:trend==1?'var(--ok)':'var(--am)'});sh.br=1;trend=1}
+     if(sl&&P[i].c<sl.y&&!sl.br){ev.push({x:i,y:P[i].c,t:trend==-1?'BOS':'CHoCH',c:trend==-1?'var(--pk)':'var(--am)'});sl.br=1;trend=-1}}
+   const lastL=[...pv].reverse().find(p=>p.t=='L'),lastH=[...pv].reverse().find(p=>p.t=='H');
+   lineChart($('msf').querySelector('svg'),{series:[{pts:P.map((p,i)=>[i,p.c]),c:'var(--sky)',w:2,t:f2(P[P.length-1].c)}],xl:'Kerzen',yl:'Kurs',
+     dots:pv.map(p=>({x:p.i,y:p.y,r:4,c:p.t=='H'?'var(--pk)':'var(--ok)',t:p.l,dy:p.t=='H'?-9:20})).concat(ev.map(e=>({x:e.x,y:e.y,r:6,c:e.c,t:e.t,dy:e.y>P[Math.max(0,e.x-3)].c?28:-20}))),
+     hl:[lastH&&{y:lastH.y,c:'var(--pk)',t:'letztes Swing-Hoch'},lastL&&{y:lastL.y,c:'var(--ok)',t:'letztes Swing-Tief'}].filter(Boolean)});
+   $('mso').innerHTML=`<div class="kpis"><div class="kpi"><span>Struktur</span><b>${trend==1?'aufwärts':trend==-1?'abwärts':'offen'}</b></div><div class="kpi"><span>Brüche</span><b>${ev.length}</b></div></div><p class="small">${trend==1?`Für einen Long Call wäre das letzte höhere Tief (${lastL?f2(lastL.y):'–'}) die strukturelle Invalidation.`:trend==-1?`Für einen Long Put wäre das letzte tiefere Hoch (${lastH?f2(lastH.y):'–'}) die strukturelle Invalidation.`:'Noch kein Bruch: Range.'}</p>`};
+   $('mss').oninput=d;$('msn').onclick=()=>{seed=Math.floor(Math.random()*1e9);d()};watch($('msf'),d)}},
+ fib:{h:'Interaktiv: Elliott-Impuls und Fibonacci-Ziele',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="fbf"><svg></svg></div></div><div class="panel"><div class="inputs"><label>Start Welle 1<input id="fb0" type="number" value="100"></label><label>Ende Welle 1<input id="fb1" type="number" value="120"></label><label>Ende Welle 2<input id="fb2" type="number" value="108"></label><label>Ende Welle 3 (leer = 1.618)<input id="fb3" type="number" placeholder="automatisch"></label></div><div id="fbo"></div><p class="small">Funktioniert aufwärts und abwärts. Die gezeichneten Wellen sind idealisiert: Fibonacci-Verhältnisse sind häufige Richtwerte, keine Regeln. Die drei Elliott-Regeln werden geprüft.</p></div></div>`,
+  bind:()=>{const d=()=>{const s=num($('fb0').value),e=num($('fb1').value),w2=num($('fb2').value),dir=e>=s?1:-1,l=Math.abs(e-s);if(!(l>0)||!isFinite(w2))return;
+   const ret=(e-w2)*dir/l,t1=w2+dir*l,t16=w2+dir*l*1.618,t26=w2+dir*l*2.618,w3in=num($('fb3').value),w3=isFinite(w3in)&&w3in?w3in:t16,l3=Math.abs(w3-w2),w4a=w3-dir*l3*.236,w4b=w3-dir*l3*.382,w5a=w4b+dir*l,w5b=w4b+dir*.618*Math.abs(w3-s);
+   const bad=[];if(ret>=1)bad.push('Welle 2 geht über den Start von Welle 1 hinaus (Regel 1).');if((w4b-e)*dir<=0)bad.push('Die Welle-4-Zone (38.2 %) überlappt Welle 1 (Regel 3): Zählung prüfen oder flachere Welle 4 erwarten.');if(l3<l)bad.push('Welle 3 kürzer als Welle 1: Dann darf Welle 5 nicht länger als Welle 3 werden (Regel 2).');
+   const pts=[[0,s],[10,e],[16,w2],[34,w3],[42,w4b],[52,w5a]];
+   lineChart($('fbf').querySelector('svg'),{series:[{pts,c:'var(--sky)',w:3,t:'Welle 5'}],x0:0,x1:56,xf:()=>'',dots:pts.slice(1).map((p,i)=>({x:p[0],y:p[1],c:'#fff',t:String(i+1),dy:((i%2==0)==(dir>0))?-10:20})),
+     hl:[{y:s,c:'var(--pk)',t:'Invalidation (Start 1)'},{y:e,c:'var(--mut)',t:'Ende 1: Grenze für Welle 4'},{y:t16,c:'var(--ok)',t:'W3 = 1.618 × W1'},{y:t1,c:'var(--ok)',t:'W3 = 1.0 × W1'}],band:[{a:Math.min(w4a,w4b),b:Math.max(w4a,w4b),c:'var(--am)'}],labels:false});
+   $('fbo').innerHTML=K.T(['Grösse','#Wert'],[['Retracement W2',f2(ret*100,1)+' %'],['W3 = 1.0 × W1',f2(t1)],['W3 = 1.618 × W1',f2(t16)],['W3 = 2.618 × W1',f2(t26)],['W4 (23.6–38.2 %)',f2(Math.min(w4a,w4b))+'–'+f2(Math.max(w4a,w4b))],['W5 = W1',f2(w5a)],['W5 = 0.618 × (1–3)',f2(w5b)],['Invalidation W2',f2(s)],['Invalidation W4',f2(e)]])+(bad.length?`<div class="box warn">${bad.join('<br>')}</div>`:'<p class="small">Regeln eingehalten.</p>')};
+   ['fb0','fb1','fb2','fb3'].forEach(i=>$(i).oninput=d);watch($('fbf'),d)}},
+ vprof:{h:'Interaktiv: Volumenprofil und verankerter VWAP',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="vpf"><svg></svg></div><div id="vph" style="margin-top:12px"></div></div><div class="panel"><label>VWAP verankern ab Kerze: <b id="vpv"></b><input type="range" id="vpa" min="0" max="100" value="40"></label><button id="vpn" style="margin-top:10px">Neuer Kursverlauf</button><div id="vpo"></div><p class="small">Übungsdaten. Volumen jeder Kerze wird gleichmässig auf ihre Spanne verteilt. POC = Preis mit dem meisten Volumen; Value Area = Bereich mit 70 % des Volumens (grün hinterlegt). Hochvolumen-Zonen wirken oft als Magnet oder Unterstützung/Widerstand, Niedrigvolumen-Zonen werden oft schnell durchlaufen.</p></div></div>`,
+  bind:()=>{let seed=Math.floor(Math.random()*1e9);const d=()=>{const P=synPath(seed,120,200,.011,40),a=+$('vpa').value;$('vpv').textContent=a;
+   const lo=Math.min(...P.map(p=>p.l)),hi=Math.max(...P.map(p=>p.h)),nb=16,w=(hi-lo)/nb,bins=Array(nb).fill(0);
+   P.forEach(p=>{const b0=Math.min(nb-1,Math.floor((p.l-lo)/w)),b1=Math.min(nb-1,Math.floor((p.h-lo)/w));for(let b=b0;b<=b1;b++)bins[b]+=p.v/(b1-b0+1)});
+   const tot=bins.reduce((x,y)=>x+y,0),poc=bins.indexOf(Math.max(...bins));let A=poc,B=poc,acc=bins[poc];while(acc<tot*.7){const up=B<nb-1?bins[B+1]:-1,dn=A>0?bins[A-1]:-1;if(up>=dn){B++;acc+=up}else{A--;acc+=dn}}
+   const val=lo+A*w,vah=lo+(B+1)*w,pocP=lo+(poc+.5)*w;let pv=0,vv=0;const vw=[];for(let i=a;i<P.length;i++){const tp=(P[i].h+P[i].l+P[i].c)/3;pv+=tp*P[i].v;vv+=P[i].v;vw.push([i,pv/vv])}
+   const last=P[P.length-1],avg20=P.slice(-21,-1).reduce((x,p)=>x+p.v,0)/20;
+   lineChart($('vpf').querySelector('svg'),{series:[{pts:P.map((p,i)=>[i,p.c]),c:'var(--sky)',w:2,t:'Kurs'},{pts:vw,c:'var(--am)',w:2,t:'aVWAP'}],band:[{a:val,b:vah,c:'var(--ok)'}],hl:[{y:pocP,c:'var(--ok)',t:'POC'}],vl:[{x:a,t:'Anker',c:'var(--am)'}],xl:'Kerzen'});
+   const mx=Math.max(...bins);$('vph').innerHTML=`<p class="small" style="margin:0 0 6px">Volumenprofil (oben = hohe Preise)</p>`+bins.map((b,i)=>[i,b]).reverse().map(([i,b])=>`<div style="display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.1;margin:1px 0"><span style="width:92px;text-align:right;color:var(--mut)">${f2(lo+i*w)}–${f2(lo+(i+1)*w)}</span><span style="height:10px;border-radius:2px;width:${b/mx*70}%;background:${i==poc?'var(--ok)':i>=A&&i<=B?'var(--sky)':'var(--ln)'}"></span></div>`).join('');
+   $('vpo').innerHTML=`<div class="kpis"><div class="kpi"><span>POC</span><b>${f2(pocP)}</b></div><div class="kpi"><span>Value Area</span><b>${f2(val,0)}–${f2(vah,0)}</b></div><div class="kpi"><span>aVWAP</span><b>${f2(vw[vw.length-1][1])}</b></div><div class="kpi"><span>RVOL letzte Kerze</span><b>${f2(last.v/avg20)}</b></div></div><p class="small">Kurs ${last.c>vw[vw.length-1][1]?'über':'unter'} dem verankerten VWAP: Die Käufer seit dem Anker sind im Schnitt ${last.c>vw[vw.length-1][1]?'im Gewinn':'im Verlust'}.</p>`};
+   $('vpa').oninput=d;$('vpn').onclick=()=>{seed=Math.floor(Math.random()*1e9);d()};watch($('vpf'),d)}},
+ cyc:{h:'Interaktiv: Zyklus finden und projizieren',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="cyf"><svg></svg></div></div><div class="panel"><label>Zykluslänge (Handelstage): <b id="cyv"></b><input type="range" id="cyl" min="15" max="70" value="40"></label><label style="margin-top:10px">Erstes Tief bei Tag: <b id="cyw"></b><input type="range" id="cyo" min="0" max="70" value="10"></label><div class="row" style="margin-top:10px;gap:8px"><button id="cyn">Neue Daten</button><button id="cys">Lösung zeigen</button></div><div id="cyo2"></div><p class="small">Übungsdaten mit einem versteckten Zyklus plus Trend und Zufall. Verschiebe die Linien, bis sie auf die markanten Tiefs fallen. Das graue Feld ist das Zeitfenster für das nächste Tief (±15 % der Zykluslänge). Echte Zyklen schwanken stärker.</p></div></div>`,
+  bind:()=>{let seed=Math.floor(Math.random()*1e9),show=false;const d=()=>{const r=rng(seed),per=20+Math.floor(r()*35),ph=r()*per,n=200,L_=+$('cyl').value,o=+$('cyo').value;$('cyv').textContent=L_;$('cyw').textContent=o;
+   const P=[];let noise=0;for(let i=0;i<n;i++){noise=noise*.85+(r()-.5)*2.2;P.push([i,100+i*.04+4*Math.sin(2*Math.PI*(i-ph)/per-Math.PI/2)+noise])}
+   const vl=[];for(let t=o;t<n+L_;t+=L_)vl.push({x:t,c:t<n?'var(--pk)':'var(--am)',t:t<n?'':'nächstes Tief'});const nx=vl.find(v=>v.x>=n-1);
+   if(show){for(let t=ph;t<n;t+=per)vl.push({x:t,c:'var(--ok)'})}
+   lineChart($('cyf').querySelector('svg'),{series:[{pts:P,c:'var(--sky)',w:2,t:'Kurs'}],x0:0,x1:n+Math.min(L_,60),vl,xl:'Handelstage',labels:false});
+   const svg=$('cyf').querySelector('svg');if(nx){const W=svg.clientWidth,ml=W<520?52:66,mr=W<520?14:14,x0=0,x1=n+Math.min(L_,60),sx=x=>ml+(x-x0)/(x1-x0)*(W-ml-mr);svg.insertAdjacentHTML('afterbegin',`<rect x="${sx(nx.x-L_*.15)}" y="18" width="${sx(nx.x+L_*.15)-sx(nx.x-L_*.15)}" height="${svg.clientHeight-58}" fill="var(--am)" opacity=".12"/>`)}
+   $('cyo2').innerHTML=`<p class="small">Nächstes Tief laut deiner Einstellung: Tag ${nx?f2(nx.x,0):'–'} (Fenster ${nx?f2(nx.x-L_*.15,0)+' bis '+f2(nx.x+L_*.15,0):'–'}), also in etwa ${nx?f2(Math.max(0,nx.x-n+1),0):'–'} Handelstagen ≈ ${nx?f2(Math.max(0,nx.x-n+1)*7/5,0):'–'} Kalendertagen.${show?` <b>Versteckter Zyklus: ${per} Tage</b> (grüne Linien).`:''}</p>`};
+   $('cyl').oninput=d;$('cyo').oninput=d;$('cyn').onclick=()=>{seed=Math.floor(Math.random()*1e9);show=false;d()};$('cys').onclick=()=>{show=!show;d()};watch($('cyf'),d)}}
+});
+
+
+/* ---------- Quiz-Logik ---------- */
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function qHTML(q,i,pre){return `<div class="q" data-i="${i}"><div class="qt">${i+1}. ${q.q}${q.d?` <span class="ph">${String(q.d).startsWith('m')?'Modul '+String(q.d).slice(1).toUpperCase():'Tag '+q.d}</span>`:''}</div>${q.o?`<div class="opts">${shuf(q.o.map((o,j)=>j)).map((j,k)=>`<button data-j="${j}" data-l="${String.fromCharCode(65+k)}">${String.fromCharCode(65+k)}) ${q.o[j]}</button>`).join('')}</div>`:`<div class="numrow"><input type="text" inputmode="decimal" id="${pre}${i}" aria-label="Antwort Frage ${i+1}" placeholder="Zahl eingeben"><button class="pri" data-chk="1">Prüfen</button></div>`}<div class="fbw"></div></div>`}
+function bindQ(el,q,cb){const fb=el.querySelector('.fbw');let fin=false;const show=(ok,txt)=>{fb.innerHTML=`<div class="fb ${ok?'r':'w'}"><b>${ok?'Richtig.':'Nicht ganz.'}</b> ${txt}</div>`};
+  if(q.o)el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const j=+b.dataset.j,ok=j==q.a;b.classList.add(ok?'r':'w');if(!ok)el.querySelector(`[data-j="${q.a}"]`).classList.add('r');show(ok,(ok?'':`Richtig ist ${el.querySelector(`[data-j="${q.a}"]`).dataset.l}. `)+(q.e||q.s));cb(ok)});
+  else{const inp=el.querySelector('input'),btn=el.querySelector('[data-chk]');const chk=()=>{const v=num(inp.value);if(isNaN(v)){fb.innerHTML='<div class="fb w">Bitte eine Zahl eingeben.</div>';return}if(fin)return;fin=true;const tgt=q.n??q.a,ok=Math.abs(v-tgt)<=(q.tol??.01)+1e-9;inp.disabled=true;btn.disabled=true;show(ok,(ok?'':`Deine Antwort: ${f2(v)}. Richtig: ${f2(tgt)}. `)+'Rechenweg: '+(q.e||q.s));cb(ok)};btn.onclick=chk;inp.onkeydown=e=>{if(e.key=='Enter')chk()}}}
+
+/* ---------- Lektion / Modul ---------- */
+function renderUnit(x){
+  const l=x.u,key=x.key,idx=units.indexOf(x),prev=units[idx-1],next=units[idx+1],isM=key.startsWith('m-');
+  const toc=[['ziel','Lernziel und Zeitplan'],l.rev&&l.rev.length&&['rev','Wiederholung'],['theorie',l.exam?'Überblick':'Theorie'],l.ex&&l.ex.length&&['bsp','Rechenbeispiele'],l.viz&&['viz','Interaktiv'],l.mist&&['fehler','Typische Fehler'],(l.ibkr||l.hkcm)&&['praxis','Praxis: IBKR und HKCM'],l.ux&&l.ux.length&&['ueb','Übungen'],l.gen&&['train','Rechentrainer'],['quiz',l.exam?'Prüfung':'Quiz'],l.task&&['auftrag','Praxisauftrag'],['sum','Zusammenfassung']].filter(Boolean);
+  view.innerHTML=`<section class="band"><div class="wrap lesson"><article>
+  <p class="small">${isM?'Vertiefungsmodul '+l.id.toUpperCase():'Tag '+key+' von '+(L.length-1)} · ${l.ph||'Vertiefung'}${l.dur?' · Lernzeit etwa '+l.dur:''}</p><h2>${l.t}</h2>
+  <div class="box ok" id="ziel"><h4>Lernziel</h4>${l.goal}${l.plan?`<div class="plan">${l.plan.map(p=>`<b>${p[0]}</b><span>${p[1]}</span>`).join('')}</div>`:''}</div>
+  ${l.rev&&l.rev.length?`<div class="sec" id="rev"><h3>Wiederholung</h3><p class="small">Erst selbst beantworten, dann aufklappen.</p>${l.rev.map(r=>`<details><summary>${r.q}</summary>${r.a}</details>`).join('')}</div>`:''}
+  <div class="sec" id="theorie"><h3>${l.exam?'Überblick':'Theorie'}</h3>${(l.sec||[]).map(s=>`${s.h?`<h4>${s.h}</h4>`:''}${s.b}`).join('')}</div>
+  ${l.ex&&l.ex.length?`<div class="sec" id="bsp"><h3>Rechenbeispiele</h3>${K.HYP}${l.ex.map(e=>`<h4>${e.h}</h4>${e.b}`).join('')}</div>`:''}
+  ${l.viz?`<div class="sec" id="viz"><h3>${VIZ[l.viz].h}</h3>${VIZ[l.viz].html()}</div>`:''}
+  ${l.mist?`<div class="sec" id="fehler"><h3>Typische Fehler</h3>${l.mist.map(m=>`<div class="box warn">${m}</div>`).join('')}</div>`:''}
+  ${l.ibkr||l.hkcm?`<div class="sec" id="praxis"><h3>Praxis: IBKR und HKCM</h3><div class="two">${l.ibkr?`<div class="box"><h4>Bei Interactive Brokers</h4>${l.ibkr}</div>`:''}${l.hkcm?`<div class="box am"><h4>Bezug zu deiner HKCM-Analyse</h4>${l.hkcm}</div>`:''}</div></div>`:''}
+  ${l.ux&&l.ux.length?`<div class="sec" id="ueb"><h3>Übungen</h3>${l.ux.map((u,i)=>`<div class="q"><div class="qt">Übung ${i+1}</div><p>${u.q}</p><details><summary>Lösung zeigen</summary>${u.a}</details></div>`).join('')}</div>`:''}
+  ${l.gen?`<div class="sec" id="train"><h3>Rechentrainer zu diesem Thema</h3><p class="small">Unbegrenzt neue Zufallsaufgaben mit Rechenweg. Rechne, bis drei in Folge sitzen.</p><div id="mt"></div></div>`:''}
+  <div class="sec" id="quiz"><h3>${l.exam?(l.examName||(key=='7'?'Zwischenprüfung':'Abschlussprüfung')):'Quiz'} (${l.qz.length} Fragen)</h3>
+  <p class="small">Jede Antwort wird sofort geprüft und erklärt. Bei Rechenfragen: Zahl ohne Währung, Punkt oder Komma, Minus für Verluste.</p>
+  ${l.qz.map((q,i)=>qHTML(q,i,'q')).join('')}
+  <div class="panel" style="margin-top:16px"><span class="score" id="sc">0 / ${l.qz.length}</span> <span class="small" id="sct"></span><div id="advice"></div><button id="reset" style="margin-top:10px">Quiz zurücksetzen</button></div></div>
+  ${l.task?`<div class="sec" id="auftrag"><h3>Praxisauftrag</h3>${l.task}</div>`:''}
+  <div class="sec" id="sum"><h3>Zusammenfassung</h3><ul class="sum">${l.sum.map(s=>`<li>${s}</li>`).join('')}</ul>${l.cards?`<p class="small">${l.cards.length} Karteikarten zu dieser Einheit liegen unter <a href="#karten">Karteikarten</a>.</p>`:''}</div>
+  <div class="pager">${prev?`<a href="#${prev.h}">← ${prev.lab}: ${prev.u.t}</a>`:'<span></span>'}${next?`<a href="#${next.h}">${next.lab}: ${next.u.t} →</a>`:'<a href="#simulator">Zum Simulator →</a>'}</div>
+  </article>
+  <aside class="side"><div class="panel"><b>Inhalt</b><ol>${toc.map(t=>`<li><a href="#${x.h}" data-go="${t[0]}">${t[1]}</a></li>`).join('')}</ol></div>
+  <div class="panel"><b>Dein Stand</b><p class="small" style="margin:.3em 0 0">${st.scores[key]!=null?'Letztes Ergebnis: '+Math.round(st.scores[key]*100)+' %'+(done(key)?' · bestanden':' · wiederholen'):'Noch kein Quiz-Ergebnis'}</p></div></aside></div></section>`;
+  view.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.dataset.go).scrollIntoView({behavior:'smooth'})});
+  if(l.viz)VIZ[l.viz].bind();
+  if(l.gen)miniTrainer($('mt'),l.gen);
+  const ans={};
+  const upd=()=>{const k=Object.keys(ans).length,r=Object.values(ans).filter(Boolean).length;$('sc').textContent=`${r} / ${l.qz.length}`;$('sct').textContent=`beantwortet: ${k} von ${l.qz.length}`;const adv=$('advice');
+    if(k<l.qz.length){adv.innerHTML='';return}
+    const s=r/l.qz.length;st.scores[key]=s;save();navHTML(x.h);
+    let h=s>=.8?`<div class="box ok"><h4>Bestanden: ${Math.round(s*100)} %</h4>${next?`Weiter mit <a href="#${next.h}">${next.lab}</a>.`:'Alle Einheiten durch. Jetzt beginnt die Paper-Trading-Phase.'}</div>`:`<div class="box warn"><h4>${Math.round(s*100)} %: noch nicht weitergehen</h4>${l.fix.t}<p><b>Ähnliche Aufgabe:</b> ${l.fix.q}</p><details><summary>Lösung</summary>${l.fix.a}</details>${l.gen?'Rechne zusätzlich im Rechentrainer oben, bis drei Aufgaben in Folge stimmen. ':''}Danach Quiz zurücksetzen und erneut lösen.</div>`;
+    if(l.exam){const bad={};l.qz.forEach((q,i)=>{if(!ans[i]&&q.d)bad[q.d]=(bad[q.d]||0)+1});const ds=Object.keys(bad);
+      h+=ds.length?`<p><b>Wiederholen:</b> ${ds.map(d=>{const u=units.find(z=>z.key==(String(d).startsWith('m')?'m-'+String(d).slice(1):String(d)));return u?`<a href="#${u.h}">${u.lab} (${u.u.t})</a> ${bad[d]}×`:''}).join(', ')}</p>`:'<p>Keine Lücken gefunden.</p>'}
+    adv.innerHTML=h};
+  view.querySelectorAll('#quiz .q[data-i]').forEach(el=>{const i=+el.dataset.i;bindQ(el,l.qz[i],ok=>{ans[i]=ok;upd()})});
+  upd();
+  $('reset').onclick=()=>{renderUnit(x);$('quiz').scrollIntoView()};
+}
+/* ---------- Indikatoren und IV-Labor ---------- */
+function emaArr(a,n){const k=2/(n+1),o=[];a.forEach((x,i)=>o.push(i?x*k+o[i-1]*(1-k):x));return o}
+function rsiArr(c,n){const o=Array(c.length).fill(NaN);let g=0,l=0;for(let i=1;i<=n&&i<c.length;i++){const d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}g/=n;l/=n;if(c.length>n)o[n]=l?100-100/(1+g/l):100;
+  for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;o[i]=l?100-100/(1+g/l):100}return o}
+Object.assign(GEN,{
+ rsi:{t:'RSI berechnen',f:()=>{const g=R(.2,3,.05),l=R(.2,3,.05),rs=g/l,a=100-100/(1+rs);return {q:`Durchschnittlicher Gewinn der letzten 14 Tage ${f2(g)}, durchschnittlicher Verlust ${f2(l)}. RSI? (auf 0.1)`,a,tol:.06,s:`RS = ${f2(g)} ÷ ${f2(l)} = ${f2(rs,3)}; RSI = 100 − 100 ÷ (1 + ${f2(rs,3)}) = <b>${f2(a,1)}</b>${a>=70?' (überkauft-Zone)':a<=30?' (überverkauft-Zone)':''}.`}}},
+ atr:{t:'True Range und ATR-Puffer',f:()=>{if(Math.random()<.5){const pc=R(50,500,.5),h=+(pc*(1+R(-.02,.04,.001))).toFixed(2),l=+(h-pc*R(.005,.04,.001)).toFixed(2),a=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc));return {q:`Vortagesschluss ${f2(pc)}, heute Hoch ${f2(h)}, Tief ${f2(l)}. True Range? (auf 0.01)`,a,tol:.011,s:`max(Hoch − Tief = ${f2(h-l)}; |Hoch − Vortagesschluss| = ${f2(Math.abs(h-pc))}; |Tief − Vortagesschluss| = ${f2(Math.abs(l-pc))}) = <b>${f2(a)}</b>.`}}
+   const lv=R(50,500,.5),atr=R(lv*.008,lv*.03,.05),k=pick([.5,1,1.5]),up=Math.random()<.5,a=up?lv-k*atr:lv+k*atr;return {q:`${up?'Call':'Put'}: strukturelle Invalidation bei ${f2(lv)}, ATR(14) ${f2(atr)}. Stopp-Marke mit Puffer ${k} × ATR? (auf 0.01)`,a,tol:.011,s:`${f2(lv)} ${up?'−':'+'} ${k} × ${f2(atr)} = <b>${f2(a)}</b>.`}}}
+});
+Object.assign(VIZ,{
+ osc:{h:'Interaktiv: RSI, MACD und Divergenzen',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="osf" style="min-height:260px"><svg></svg></div><div class="fig" id="osr" style="min-height:150px"><svg></svg></div><div class="fig" id="osm" style="min-height:150px"><svg></svg></div></div><div class="panel"><label>RSI-Periode: <b id="osv"></b><input type="range" id="osp" min="5" max="30" value="14"></label><button id="osn" style="margin-top:10px">Neuer Kursverlauf</button><div id="oso"></div><p class="small">Übungsdaten. Oben Kurs mit 50-Tage-Durchschnitt (gelb), Mitte RSI mit 70/30-Linien, unten MACD (12, 26) mit Signallinie (9). Rote Punkte: bearishe Divergenz (Kurs höheres Hoch, RSI tieferes Hoch). Grüne Punkte: bullishe Divergenz (Kurs tieferes Tief, RSI höheres Tief).</p></div></div>`,
+  bind:()=>{let seed=Math.floor(Math.random()*1e9);const d=()=>{const n=+$('osp').value;$('osv').textContent=n;const P=synPath(seed,180,100,.011,45),c=P.map(p=>p.c),rs=rsiArr(c,n),e12=emaArr(c,12),e26=emaArr(c,26),mac=e12.map((x,i)=>x-e26[i]),sig=emaArr(mac,9),sma=c.map((x,i)=>i<49?NaN:c.slice(i-49,i+1).reduce((a,b)=>a+b,0)/50);
+   const pv=pivots(P,5),hs=pv.filter(p=>p.t=='H'),ls=pv.filter(p=>p.t=='L'),dv=[];
+   for(let i=1;i<hs.length;i++){const a=hs[i-1],b=hs[i];if(isFinite(rs[a.i])&&b.y>a.y&&rs[b.i]<rs[a.i]-2)dv.push({a,b,t:'bear'})}
+   for(let i=1;i<ls.length;i++){const a=ls[i-1],b=ls[i];if(isFinite(rs[a.i])&&b.y<a.y&&rs[b.i]>rs[a.i]+2)dv.push({a,b,t:'bull'})}
+   const X=[0,179],dots=f=>dv.flatMap(v=>[v.a,v.b].map(p=>({x:p.i,y:f(p),r:5,c:v.t=='bear'?'var(--pk)':'var(--ok)'}))).filter(q=>isFinite(q.y));
+   lineChart($('osf').querySelector('svg'),{series:[{pts:c.map((y,i)=>[i,y]),c:'var(--sky)',w:2,t:'Kurs'},{pts:sma.map((y,i)=>[i,y]).filter(q=>isFinite(q[1])),c:'var(--am)',w:1.5,t:'SMA 50'}],x0:X[0],x1:X[1],dots:dots(p=>p.y),xf:()=>''});
+   lineChart($('osr').querySelector('svg'),{series:[{pts:rs.map((y,i)=>[i,y]),c:'#fff',w:1.5,t:'RSI'}],x0:X[0],x1:X[1],y0:0,y1:100,hl:[{y:70,c:'var(--pk)'},{y:30,c:'var(--ok)'}],dots:dots(p=>rs[p.i]),xf:()=>'',yf:y=>f2(y,0)});
+   lineChart($('osm').querySelector('svg'),{series:[{pts:mac.map((y,i)=>[i,y]),c:'var(--sky)',w:1.5,t:'MACD'},{pts:sig.map((y,i)=>[i,y]),c:'var(--am)',w:1.5,t:'Signal'}],x0:X[0],x1:X[1],zero:true,xl:'Kerzen',yf:y=>f2(y,1)});
+   const L_=c.length-1;$('oso').innerHTML=`<div class="kpis"><div class="kpi"><span>RSI</span><b>${f2(rs[L_],1)}</b></div><div class="kpi"><span>MACD − Signal</span><b>${sg(mac[L_]-sig[L_],2)}</b></div><div class="kpi"><span>Kurs vs. SMA 50</span><b>${c[L_]>sma[L_]?'darüber':'darunter'}</b></div><div class="kpi"><span>Divergenzen</span><b>${dv.length}</b></div></div><p class="small">Prüfe bei jeder Divergenz, was danach geschah: Nicht jede führt zur Wende. Divergenzen sind Warnsignale, keine Einstiegssignale; den Trigger liefert die Struktur (CHoCH).</p>`};
+   $('osp').oninput=d;$('osn').onclick=()=>{seed=Math.floor(Math.random()*1e9);d()};watch($('osf'),d)}},
+ ivlab:{h:'Interaktiv: IV-Labor – Kurs, Zeit und Volatilität zerlegt',html:()=>`<div class="lab lab2"><div class="panel"><div class="inputs"><label>Index beim Kauf<input id="ivS" type="number" value="4982.77"></label><label>Strike<input id="ivK" type="number" value="4980"></label><label>Laufzeit (Tage)<input id="ivD" type="number" value="60"></label><label>Typ<select id="ivT"><option value="c">Call</option><option value="p">Put</option></select></label><label>IV beim Kauf (%)<input id="ivI" type="number" value="50"></label><label>Kursänderung (%)<input id="ivM" type="number" value="9.52" step="0.1"></label><label>Tage später<input id="ivN" type="number" value="1"></label><label>IV danach (%)<input id="ivJ" type="number" value="34"></label></div><div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="sm" data-p="2025c">April 2025: Call</button><button class="sm" data-p="2025p">April 2025: Put</button><button class="sm" data-p="2024p">Aug. 2024: Put</button><button class="sm" data-p="2020c">März 2020: Call</button></div></div><div class="panel"><div id="ivo"></div><p class="small">Modellwerte (Black-Scholes, Zins 4 %), IV als vereinfachte Annahme in Anlehnung an den VIX. Keine echten historischen Optionspreise. Die Zerlegung ist schrittweise: erst Kurs, dann Zeit, dann IV.</p></div></div>`,
+  bind:()=>{const PR={'2025c':[4982.77,4980,60,'c',50,9.52,1,34],'2025p':[4982.77,4980,60,'p',50,9.52,1,34],'2024p':[5186,5190,45,'p',40,3,5,20],'2020c':[2237,2250,60,'c',60,20,30,35]};const ids=['ivS','ivK','ivD','ivT','ivI','ivM','ivN','ivJ'];
+   const d=()=>{const S=num($('ivS').value),K_=num($('ivK').value),D=num($('ivD').value),c=$('ivT').value=='c',iv=num($('ivI').value)/100,m=num($('ivM').value)/100,n=num($('ivN').value),iv2=num($('ivJ').value)/100;if(![S,K_,D,iv,m,n,iv2].every(isFinite)||D<=0)return;
+    const S2=S*(1+m),a=bs(S,K_,D,iv,.04,c).p,b1=bs(S2,K_,D,iv,.04,c).p,b2=bs(S2,K_,Math.max(D-n,0),iv,.04,c).p,b3=bs(S2,K_,Math.max(D-n,0),iv2,.04,c).p;
+    $('ivo').innerHTML=K.T(['Schritt','#Preis','#Effekt'],[['Kauf',f2(a),''],['Kurs '+sg(m*100,2)+' % → '+f2(S2),f2(b1),sg(b1-a)],['Zeit '+f2(n,0)+' Tag(e)',f2(b2),sg(b2-b1)],['IV '+f2(iv*100,0)+' → '+f2(iv2*100,0)+' %',f2(b3),sg(b3-b2)],['<b>Total</b>','<b>'+f2(b3)+'</b>','<b>'+sg(b3-a)+' ('+sg((b3/a-1)*100,0)+' %)</b>']],1)+`<p class="small">Pro Kontrakt mit Multiplikator 100: ${sg((b3-a)*100,0)} USD (SPX). Für XSP (1/10 des SPX) etwa ein Zehntel.</p>`};
+   ids.forEach(i=>$(i).oninput=d);view.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PR[b.dataset.p].forEach((v,i)=>$(ids[i]).value=v);d()});d()}}
+});
+
+/* ---------- Trading-System: Risiko, Journal-Review, Strategie ---------- */
+const JSET=['Ende Welle 2/4 (Trendfortsetzung)','Ausbruch mit Retest','Put nach CHoCH (Trendwechsel)','Zyklus-Tief mit Bestätigung','Sonstiges'];
+const JERR=['kein Fehler','ohne vollständigen Plan','FOMO / zu früh eingestiegen','Stopp verschoben / nicht ausgeführt','zu früh ausgestiegen','Position zu gross','Ereignis / IV ignoriert','Revenge-Trade'];
+const JEMO=['ruhig','unsicher','ängstlich','gierig','frustriert'];
+const JDEMO=(()=>{const L=[[0,2.4,0],[1,-1,2],[0,-1,0],[2,-1,0],[1,2,0],[0,1.8,0],[1,-1.4,3],[2,2.6,0],[0,-0.6,0],[1,-1,0],[0,2.9,0],[2,-0.5,0],[1,-1,2],[0,-1,0],[2,-1.2,3],[1,0.8,4],[0,1.2,4],[2,1.5,0],[1,-1,0],[0,-1,0]];
+  return L.map(([s,r,x],i)=>({d:'Demo '+String(i+1).padStart(2,'0'),u:'Demo-ETF',t:s==2?'Put':'Call',k:'',e:'',n:'1',m:'100',in:'10.00',out:(10+r*3).toFixed(2),f:'0',r:'300',p:x==0?'ja':x==4?'teilweise':'nein',s:JSET[s],x:JERR[x],em:JEMO[x==0?0:x==4?2:x==2?3:4],note:''})).reverse()})();
+function jReview(list,figId){const cl=list.filter(j=>!isNaN(jpl(j)));if(!cl.length)return {html:'<p class="small">Noch keine abgeschlossenen Trades für eine Auswertung.</p>',draw:()=>{}};
+  const val=j=>isNaN(jR(j))?NaN:jR(j);
+  const row=(nm,g)=>{const w=g.filter(j=>jpl(j)>0).length,sr=g.reduce((s,j)=>s+(val(j)||0),0),sp=g.reduce((s,j)=>s+jpl(j),0);return [nm,g.length,Math.round(w/g.length*100)+' %',`<span class="${sp>=0?'pos':'neg'}">${sg(sp,0)}</span>`,g.some(j=>!isNaN(val(j)))?sg(sr,1)+' R':'–',g.some(j=>!isNaN(val(j)))?sg(sr/g.length,2)+' R':'–']};
+  const bySet=JSET.map(nm=>[nm,cl.filter(j=>(j.s||'Sonstiges')==nm)]).filter(([,g])=>g.length),byErr=JERR.map(nm=>[nm,cl.filter(j=>(j.x||'kein Fehler')==nm)]).filter(([,g])=>g.length),byEmo=JEMO.map(nm=>[nm,cl.filter(j=>j.em==nm)]).filter(([,g])=>g.length);
+  const chron=[...cl].reverse();let eq=0,pk=0,md=0;const pts=[[0,0]];chron.forEach((j,i)=>{eq+=jpl(j);pk=Math.max(pk,eq);md=Math.max(md,pk-eq);pts.push([i+1,eq])});
+  const errCost=byErr.filter(([nm])=>nm!='kein Fehler').reduce((s,[,g])=>s+g.reduce((a,j)=>a+jpl(j),0),0);
+  let st_=0,ls=0;chron.forEach(j=>{if(jpl(j)<=0){st_++;ls=Math.max(ls,st_)}else st_=0});
+  const H=['','#Trades','#Treffer','#G/V','#Summe R','#Ø R'];
+  const html=`<div class="kpis"><div class="kpi"><span>Max. Drawdown (G/V)</span><b class="neg">${f2(-md,0)}</b></div><div class="kpi"><span>Längste Verlustserie</span><b>${ls}</b></div><div class="kpi"><span>G/V aller Fehler-Trades</span><b class="${errCost>=0?'pos':'neg'}">${sg(errCost,0)}</b></div></div>
+   <div class="fig" id="${figId}" style="min-height:220px;margin-top:12px"><svg></svg></div>
+   <h4>Nach Setup</h4>${K.T(['Setup',...H.slice(1)],bySet.map(([nm,g])=>row(nm,g)),1)}
+   <h4>Nach Fehler-Tag</h4>${K.T(['Fehler',...H.slice(1)],byErr.map(([nm,g])=>row(nm,g)),1)}
+   ${byEmo.length?`<h4>Nach Emotion beim Einstieg</h4>${K.T(['Emotion',...H.slice(1)],byEmo.map(([nm,g])=>row(nm,g)),1)}`:''}
+   <p class="small">Lesart: Welche Setups tragen den Gewinn? Welche Fehler kosten am meisten? Unter etwa 20–30 Trades je Setup sind die Zahlen sehr unsicher.</p>`;
+  return {html,draw:()=>{const f=$(figId);if(f)lineChart(f.querySelector('svg'),{series:[{pts,c:'var(--sky)',w:2.5,t:'Kapitalkurve'}],zero:true,xl:'Trades',yl:'kumulierte G/V',xf:x=>f2(x,0)})}}}
+Object.assign(GEN,{
+ kelly:{t:'Kelly-Anteil',f:()=>{const p=R(30,60,5)/100,b=R(1,3,.1),a=(p-(1-p)/b)*100;return {q:`Trefferquote ${f2(p*100,0)} %, Ø Gewinn ÷ Ø Verlust = ${f2(b,1)}. Kelly-Anteil in % des Kontos? (auf 0.1, negativ möglich)`,a,tol:.06,s:`f = p − (1 − p) ÷ b = ${p} − ${f2(1-p,2)} ÷ ${f2(b,1)} = <b>${f2(a,1)} %</b>.${a>0?` Viertel-Kelly: ${f2(a/4,1)} %. Wegen Schätzfehlern nie mehr als ein Bruchteil von Kelly.`:' Negativ: keine positive Erwartung, nicht handeln.'}`}}},
+ netdelta:{t:'Positionsrisiko in CHF',f:()=>{const n=R(1,5),d=R(.2,.8,.05),S=R(100,600,1),fx=R(.78,.92,.01),a=d*100*n*S*.01*fx;return {q:`${n} Calls mit Delta ${d.toFixed(2)} auf einen ETF bei USD ${f2(S,0)}, Multiplikator 100, USD/CHF ${fx.toFixed(2)}. Wie viel CHF gewinnt oder verliert die Position ungefähr bei 1 % Kursbewegung?`,a,tol:.6,s:`${d.toFixed(2)} × 100 × ${n} × ${f2(S,0)} × 1 % × ${fx.toFixed(2)} = <b>CHF ${f2(a)}</b>.`}}},
+ sewin:{t:'Stichprobe und Unsicherheit',f:()=>{const n=pick([10,20,30,50,100,200]),p=R(30,60,5)/100,se=Math.sqrt(p*(1-p)/n),a=1.96*se*100;return {q:`Trefferquote ${f2(p*100,0)} % aus ${n} Trades. Wie gross ist die ungefähre 95-%-Unsicherheit (± Prozentpunkte, auf 0.1)?`,a,tol:.15,s:`Standardfehler = √(${p} × ${f2(1-p,2)} ÷ ${n}) = ${f2(se,4)}; × 1.96 = <b>± ${f2(a,1)} Prozentpunkte</b>.`}}}
+});
+Object.assign(VIZ,{
+ mc:{h:'Interaktiv: Monte-Carlo – wie tief können Drawdowns werden?',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="mcf"><svg></svg></div><div id="mco"></div></div><div class="panel"><div class="inputs"><label>Trefferquote (%)<input id="mcp" type="number" value="40"></label><label>Ø Gewinn (R)<input id="mcw" type="number" value="2" step="0.1"></label><label>Ø Verlust (R)<input id="mcl" type="number" value="1" step="0.1"></label><label>Risiko je Trade (%)<input id="mcr" type="number" value="2" step="0.5"></label><label class="full">Anzahl Trades<input id="mcn" type="number" value="100"></label></div><button id="mcs" style="margin-top:10px">Neu simulieren</button><p class="small">2’000 zufällige Reihenfolgen derselben Strategie. Grau: 25 Beispielpfade, blau: Median, rosa: schlechteste 5 %. Gleiche Strategie, nur das Risiko je Trade ändern: beobachte, wie die Drawdowns explodieren.</p></div></div>`,
+  bind:()=>{let seed=Math.floor(Math.random()*1e9);const d=()=>{const p=num($('mcp').value)/100,w=num($('mcw').value),l=num($('mcl').value),r=num($('mcr').value)/100,n=Math.min(500,Math.max(10,Math.round(num($('mcn').value))));if(![p,w,l,r].every(isFinite)||p<=0||p>=1)return;
+   const rr=rng(seed),RUNS=2000,paths=[],dds=[],ends=[],strk=[];for(let k=0;k<RUNS;k++){let e=1,pk=1,md=0,s=0,ms=0;const pth=k<25?[[0,0]]:null,all=new Float32Array(n+1);all[0]=1;
+    for(let i=1;i<=n;i++){const win=rr()<p;e*=1+r*(win?w:-l);if(e<0)e=0;pk=Math.max(pk,e);md=Math.max(md,1-e/pk);if(win)s=0;else{s++;ms=Math.max(ms,s)}all[i]=e;if(pth)pth.push([i,(e-1)*100])}
+    if(pth)paths.push(pth);paths.all=paths.all||[];paths.all.push(all);dds.push(md);ends.push(e);strk.push(ms)}
+   const q=(a,x)=>{const s=[...a].sort((u,v)=>u-v);return s[Math.min(s.length-1,Math.floor(x*s.length))]};
+   const med=[],low=[];for(let i=0;i<=n;i++){const col=paths.all.map(a=>a[i]).sort((u,v)=>u-v);med.push([i,(col[RUNS>>1]-1)*100]);low.push([i,(col[Math.floor(RUNS*.05)]-1)*100])}
+   lineChart($('mcf').querySelector('svg'),{series:[...paths.map(pt=>({pts:pt,c:'var(--ln)',w:1})),{pts:low,c:'var(--pk)',w:2.5,t:'5 %'},{pts:med,c:'var(--sky)',w:3,t:'Median'}],zero:true,xl:'Trades',yl:'Konto in %',yf:y=>f2(y,0)+' %',xf:x=>f2(x,0)});
+   const ev=p*w-(1-p)*l,pdd=dds.filter(x=>x>=.2).length/RUNS;
+   $('mco').innerHTML=`<div class="kpis"><div class="kpi"><span>Erwartungswert je Trade</span><b class="${ev>=0?'pos':'neg'}">${sg(ev,2)} R</b></div><div class="kpi"><span>Endkapital Median</span><b>${sg((q(ends,.5)-1)*100,1)} %</b></div><div class="kpi"><span>Endkapital schlechteste 5 %</span><b>${sg((q(ends,.05)-1)*100,1)} %</b></div><div class="kpi"><span>Max. Drawdown Median</span><b class="neg">${f2(q(dds,.5)*100,1)} %</b></div><div class="kpi"><span>Max. Drawdown 95 %</span><b class="neg">${f2(q(dds,.95)*100,1)} %</b></div><div class="kpi"><span>P(Drawdown ≥ 20 %)</span><b>${f2(pdd*100,1)} %</b></div><div class="kpi"><span>Längste Verlustserie (Median / 95 %)</span><b>${q(strk,.5)} / ${q(strk,.95)}</b></div></div>`};
+   ['mcp','mcw','mcl','mcr','mcn'].forEach(i=>$(i).oninput=d);$('mcs').onclick=()=>{seed=Math.floor(Math.random()*1e9);d()};watch($('mcf'),d)}},
+ stress:{h:'Interaktiv: Portfolio-Greeks und Stresstest',html:()=>{const row=(i,on,t,n,k,dd,iv)=>`<tr><td><input type="checkbox" id="st${i}o" ${on?'checked':''} aria-label="Position ${i} aktiv"></td><td><select id="st${i}t"><option value="c" ${t=='c'?'selected':''}>Call</option><option value="p" ${t=='p'?'selected':''}>Put</option></select></td><td><input id="st${i}n" type="number" value="${n}" style="width:4.5em"></td><td><input id="st${i}k" type="number" value="${k}" style="width:5.5em"></td><td><input id="st${i}d" type="number" value="${dd}" style="width:4.5em"></td><td><input id="st${i}v" type="number" value="${iv}" style="width:4.5em"></td></tr>`;
+   return `<div class="panel"><div class="inputs" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label>Kurs Basiswert (USD)<input id="stS" type="number" value="500"></label><label>Multiplikator<input id="stM" type="number" value="100"></label><label>USD/CHF<input id="stF" type="number" value="0.80" step="0.01"></label><label>Konto (CHF)<input id="stA" type="number" value="25000"></label></div>
+   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Aktiv</th><th>Typ</th><th>Kontrakte</th><th>Strike</th><th>Tage</th><th>IV %</th></tr></thead><tbody>${row(1,1,'c',1,500,60,18)}${row(2,1,'c',1,520,30,18)}${row(3,0,'p',1,480,45,20)}</tbody></table></div>
+   <div id="sto"></div><p class="small">Alle Positionen auf denselben Basiswert. Sofortiger Schock (ohne Zeitverlust), Modellwerte. IV-Schock in Prozentpunkten auf alle Positionen. Werte in CHF.</p></div>`},
+  bind:()=>{const ids=['stS','stM','stF','stA'];for(let i=1;i<=3;i++)['o','t','n','k','d','v'].forEach(x=>ids.push('st'+i+x));
+   const d=()=>{const S=num($('stS').value),M=num($('stM').value),F=num($('stF').value),A=num($('stA').value);if(![S,M,F,A].every(x=>x>0))return;
+    const pos=[1,2,3].filter(i=>$('st'+i+'o').checked).map(i=>({c:$('st'+i+'t').value=='c',n:num($('st'+i+'n').value),K:num($('st'+i+'k').value),D:num($('st'+i+'d').value),iv:num($('st'+i+'v').value)/100})).filter(p=>[p.n,p.K,p.D,p.iv].every(x=>x>0));
+    if(!pos.length){$('sto').innerHTML='<p>Mindestens eine Position aktivieren.</p>';return}
+    const g=pos.map(p=>({...p,o:bs(S,p.K,p.D,p.iv,.04,p.c)})),k=M*F,prem=g.reduce((s,p)=>s+p.o.p*p.n,0)*k,del=g.reduce((s,p)=>s+p.o.d*p.n,0)*M,th=g.reduce((s,p)=>s+p.o.t*p.n,0)*k,ve=g.reduce((s,p)=>s+p.o.v*p.n,0)*k;
+    const MV=[-10,-5,-2,0,2,5,10],IV=[-5,0,5,15];let worst=0;
+    const rows=MV.map(m=>[sg(m,0)+' %',...IV.map(v=>{const pl=g.reduce((s,p)=>s+(bs(S*(1+m/100),p.K,p.D,Math.max(p.iv+v/100,.01),.04,p.c).p-p.o.p)*p.n,0)*k;worst=Math.min(worst,pl);return `<span class="${pl>=0?'pos':'neg'}">${sg(pl,0)}</span>`})]);
+    $('sto').innerHTML=`<div class="kpis"><div class="kpi"><span>Prämie total</span><b>CHF ${f2(prem,0)}</b><small class="small">${f2(prem/A*100,1)} % des Kontos</small></div><div class="kpi"><span>Netto-Delta</span><b>${f2(del,0)} Anteile</b><small class="small">Exposure CHF ${f2(del*S*F,0)} = ${f2(del*S*F/A*100,0)} % des Kontos</small></div><div class="kpi"><span>CHF je 1 % Kurs</span><b>${sg(del*S*.01*F,0)}</b></div><div class="kpi"><span>Theta je Tag</span><b class="neg">CHF ${f2(th,2)}</b></div><div class="kpi"><span>Vega je IV-Punkt</span><b>CHF ${sg(ve,2)}</b></div></div>
+     <h4>Stress-Matrix: G/V in CHF (Kursänderung × IV-Änderung)</h4>${K.T(['Kurs','#IV −5','#IV ±0','#IV +5','#IV +15'],rows)}
+     <div class="box ${-worst>A*.05?'warn':'ok'}">Schlechtester Fall in der Matrix: <b>CHF ${f2(worst,0)}</b> = ${f2(-worst/A*100,1)} % des Kontos.${-worst>A*.05?' Über 5 % des Kontos: Gesamtrisiko zu hoch für die Lernphase.':' Innerhalb von 5 % des Kontos.'}</div>`};
+   ids.forEach(i=>{const e=$(i);e.oninput=d;e.onchange=d});d()}},
+ jrev:{h:'Interaktiv: Journal-Review',html:()=>`<div class="panel"><div class="row" style="gap:8px;flex-wrap:wrap"><button id="jrd" class="sm sel">Beispieldaten (20 Trades)</button><button id="jro" class="sm">Mein Journal (${st.journal.length} Einträge)</button></div><div id="jrv" style="margin-top:12px"></div><p class="small">Die Beispieldaten werden nicht gespeichert. Dein eigenes Journal führst du unter <a href="#journal">Journal</a>.</p></div>`,
+  bind:()=>{const show=demo=>{$('jrd').classList.toggle('sel',demo);$('jro').classList.toggle('sel',!demo);const r=jReview(demo?JDEMO:st.journal,'jrf');$('jrv').innerHTML=r.html;r.draw()};$('jrd').onclick=()=>show(true);$('jro').onclick=()=>show(false);show(true)}},
+ pb:{h:'Interaktiv: Dein Playbook',html:()=>`<div class="panel"><p class="small">Wird automatisch in diesem Browser gespeichert. Auch unter <a href="#werkzeuge">Werkzeuge</a> erreichbar.</p><textarea id="pbt" rows="26" style="font-size:14px;line-height:1.45"></textarea><div class="row" style="gap:8px;margin-top:8px"><button id="pbc" class="pri">Playbook kopieren</button><button id="pbr">Vorlage wiederherstellen</button><span class="small" id="pbm"></span></div></div>`,
+  bind:()=>{const t=$('pbt');t.value=st.pb||K.playbook;t.oninput=()=>{st.pb=t.value;save();$('pbm').textContent='Gespeichert.'};$('pbr').onclick=()=>{if(confirm('Eigene Änderungen am Playbook verwerfen?')){t.value=K.playbook;st.pb=t.value;save()}};$('pbc').onclick=async()=>{try{await navigator.clipboard.writeText(t.value);$('pbm').textContent='Kopiert.'}catch(e){t.select();$('pbm').textContent='Bitte manuell kopieren.'}}}}
+});
+
+/* ---------- Woche 5: Fundamentalanalyse ---------- */
+Object.assign(GEN,{
+ realzins:{t:'Realzins',f:()=>{const n=R(.5,6,.05),i=R(.5,5,.1),a=n-i;return {q:`Rendite der 10-jährigen Staatsanleihe ${f2(n)} %, erwartete Inflation ${f2(i,1)} %. Realzins (Näherung, auf 0.01)?`,a,tol:.006,s:`${f2(n)} − ${f2(i,1)} = <b>${f2(a)} %</b>${a<0?' (negativ: Sparen verliert real an Kaufkraft)':''}.`}}},
+ kurve:{t:'Zinskurve',f:()=>{const y2=R(.5,5.5,.05),y10=+(y2+R(-1.2,1.5,.05)).toFixed(2),a=(y10-y2)*100;return {q:`2-jährige Rendite ${f2(y2)} %, 10-jährige ${f2(y10)} %. Spread 10J − 2J in Basispunkten?`,a,tol:.6,s:`(${f2(y10)} − ${f2(y2)}) × 100 = <b>${sg(a,0)} Bp.</b> → ${a<0?'invers':a<25?'flach':'normal/steil'}.`}}},
+ sahm:{t:'Sahm-Regel',f:()=>{const lo=R(3.4,4.5,.01),d=R(.2,.8,.01),now=+(lo+d).toFixed(2),a=now-lo;return {q:`3-Monats-Durchschnitt der Arbeitslosenquote ${f2(now)} %, tiefster 3-Monats-Durchschnitt der letzten 12 Monate ${f2(lo)} %. Differenz in Prozentpunkten? (auf 0.01)`,a,tol:.006,s:`${f2(now)} − ${f2(lo)} = <b>${f2(a)}</b> → ${a>=.5?'Sahm-Regel ausgelöst (≥ 0.50)':'nicht ausgelöst (unter 0.50)'}.`}}},
+ pcr:{t:'Put/Call-Ratio',f:()=>{const c=R(1,4,.1),p=+(c*R(.4,1.2,.01)).toFixed(2),a=p/c;return {q:`Gehandelte Puts ${f2(p)} Mio., Calls ${f2(c,1)} Mio. Put/Call-Ratio? (auf 0.01)`,a,tol:.006,s:`${f2(p)} ÷ ${f2(c,1)} = <b>${f2(a)}</b>${a>=.9?' (viel Absicherung: Angst)':a<=.5?' (wenig Absicherung: Sorglosigkeit)':''}.`}}},
+ kgv:{t:'KGV und Gewinnrendite',f:()=>{const e=R(150,320,1),pe=R(14,26,.5),x=Math.round(e*pe);if(Math.random()<.5){const a=x/e;return {q:`Index bei ${f2(x,0)}, erwarteter Gewinn je Indexanteil (EPS) ${f2(e,0)}. Forward-KGV? (auf 0.1)`,a,tol:.06,s:`${f2(x,0)} ÷ ${f2(e,0)} = <b>${f2(a,1)}</b>.`}}const y=R(1,5.5,.05),a=100/pe-y;return {q:`Forward-KGV ${f2(pe,1)}, Rendite 10-jährige Staatsanleihe ${f2(y)} %. Gewinnrendite minus Anleihenrendite (Prozentpunkte, auf 0.01)?`,a,tol:.006,s:`Gewinnrendite = 1 ÷ ${f2(pe,1)} = ${f2(100/pe)} %; − ${f2(y)} = <b>${sg(a,2)}</b>.`}}},
+ impl:{t:'Index-Szenario (EPS × KGV)',f:()=>{const e=R(180,300,1),g=R(-15,15,1),pe=R(15,25,.5),a=e*(1+g/100)*pe;return {q:`EPS heute ${f2(e,0)}, erwartete Gewinnänderung ${sg(g,0)} %, angenommenes KGV ${f2(pe,1)}. Impliziter Indexstand? (auf 1)`,a,tol:.6,s:`${f2(e,0)} × ${f2(1+g/100,2)} × ${f2(pe,1)} = <b>${f2(a,0)}</b>.`}}},
+ implmove:{t:'Erwartete Bewegung bei Quartalszahlen',f:()=>{const S=R(50,500,1),m=R(.03,.12,.005),c=+(S*m*.52).toFixed(2),p=+(S*m*.48).toFixed(2),a=(c+p)/S*100;return {q:`Aktie bei ${f2(S,0)}. Vor den Zahlen kostet der ATM-Call ${f2(c)} und der ATM-Put ${f2(p)} (nächster Verfall). Vom Markt erwartete Bewegung in % (Näherung, auf 0.1)?`,a,tol:.06,s:`(${f2(c)} + ${f2(p)}) ÷ ${f2(S,0)} = <b>± ${f2(a,1)} %</b>. Nur ein Long Call lohnt sich, wenn die Bewegung deutlich grösser ausfällt.`}}},
+ marge:{t:'Margen und Rentabilität',f:()=>{const u=R(500,5000,10),m=R(.04,.3,.01),gw=Math.round(u*m),ek=Math.round(gw/R(.08,.3,.01));if(Math.random()<.5){const a=gw/u*100;return {q:`Umsatz ${f2(u,0)} Mio., Reingewinn ${f2(gw,0)} Mio. Nettomarge in %? (auf 0.1)`,a,tol:.06,s:`${f2(gw,0)} ÷ ${f2(u,0)} = <b>${f2(a,1)} %</b>.`}}const a=gw/ek*100;return {q:`Reingewinn ${f2(gw,0)} Mio., Eigenkapital ${f2(ek,0)} Mio. Eigenkapitalrendite (ROE) in %? (auf 0.1)`,a,tol:.06,s:`${f2(gw,0)} ÷ ${f2(ek,0)} = <b>${f2(a,1)} %</b>.`}}},
+ evebitda:{t:'EV/EBITDA',f:()=>{const sh=R(20,500,5),p=R(10,300,.5),nd=R(-500,3000,10),eb=R(100,3000,10),mc=sh*p,a=(mc+nd)/eb;return {q:`${f2(sh,0)} Mio. Aktien zu ${f2(p)}, Nettoverschuldung ${f2(nd,0)} Mio., EBITDA ${f2(eb,0)} Mio. EV/EBITDA? (auf 0.1)`,a,tol:.06,s:`Börsenwert = ${f2(mc,0)}; EV = ${f2(mc,0)} ${nd>=0?'+':'−'} ${f2(Math.abs(nd),0)} = ${f2(mc+nd,0)}; ÷ ${f2(eb,0)} = <b>${f2(a,1)}</b>.`}}},
+ gordon:{t:'Endwert (Gordon-Formel)',f:()=>{const c=R(50,800,5),g=R(1,3,.5),r=R(7,11,.5),a=c*(1+g/100)/((r-g)/100);return {q:`Freier Cashflow im letzten Prognosejahr ${f2(c,0)} Mio., ewiges Wachstum ${f2(g,1)} %, Diskontsatz ${f2(r,1)} %. Endwert (Terminal Value) in Mio.? (auf 1)`,a,tol:.6,s:`${f2(c,0)} × ${f2(1+g/100,3)} ÷ (${f2(r,1)} % − ${f2(g,1)} %) = <b>${f2(a,0)}</b>.`}}}
+});
+const YCP={Normal:[2.0,2.5,3.0,3.5,4.0],Flach:[4.1,4.0,4.0,4.05,4.2],Invers:[5.3,4.8,4.3,4.1,4.3],Steil:[2.5,3.0,3.5,4.2,4.8]};
+const ZYK=[{n:'Frühe Erholung',w:'dreht von negativ nach oben',i:'tief, oft noch sinkend',z:'Leitzinsen tief, Notenbank locker',k:'steil',c:'sinken deutlich',s:'zyklischer Konsum, Finanzwerte, Industrie, Nebenwerte, Technologie',m:'oft kräftige Anstiege aus dem Tief, breite Beteiligung (Breadth Thrust)',o:'Calls nach Struktur-Trigger; IV fällt meist, Vega-Gegenwind nimmt ab'},
+ {n:'Mittlere Phase',w:'solide, über Potenzial',i:'moderat',z:'neutral, erste Straffungen möglich',k:'normal',c:'tief und stabil',s:'Technologie, Kommunikation, Industrie',m:'Trend intakt, aber langsamer; Korrekturen von 5–10 % häufig',o:'Calls auf Korrekturen (Setup A); IV meist tief, Optionen günstig'},
+ {n:'Späte Phase',w:'verlangsamt sich, Kapazitäten ausgelastet',i:'steigt',z:'Notenbank strafft',k:'flach bis invers',c:'beginnen zu steigen',s:'Energie, Rohstoffe, Basiskonsum, Gesundheit',m:'Marktbreite wird schwächer, Divergenzen, höhere Schwankungen',o:'Calls kleiner und nur A-Setups; Puts nach CHoCH; auf IV-Anstieg achten'},
+ {n:'Abschwung / Rezession',w:'negativ',i:'sinkt',z:'Notenbank senkt',k:'wird wieder steiler (kurze Zinsen fallen stärker)',c:'hoch',s:'Versorger, Basiskonsum, Gesundheit; Anleihen',m:'Bärenmarkt möglich; das Tief kommt oft vor dem Ende der Rezession',o:'hohe IV: Long-Optionen teuer, kleinere Grösse; Calls erst nach Strukturwechsel'}];
+const SENT=[['pcr','Put/Call-Ratio (Aktien, 5-Tage-Ø)',.7,.01,[[.9,2],[.75,1],[.55,0],[.45,-1]]],['aaii','AAII: Bullen minus Bären (Prozentpunkte)',10,1,[[-1e9,0]]],['vix','VIX',17,.1,[[35,2],[25,1],[15,0],[12,-1]]],['vt','VIX ÷ VIX3M',.9,.01,[[1.05,2],[.95,1],[.85,0],[.8,-1]]]];
+const sentScore=(k,v)=>{if(k=='aaii')return v<=-20?2:v<=-10?1:v<20?0:v<30?-1:-2;const r=SENT.find(s=>s[0]==k)[4];for(const [t,s] of r)if(v>=t)return s;return -2};
+const IMK=[['Aktien (S&P 500)',1],['Rendite 10-jährige US-Anleihe',.5],['US-Dollar',-.5],['Franken (CHF)',-1],['Gold',-.5],['Öl',.5],['Kreditspreads (High Yield)',-1],['Kupfer',1]];
+const MKF=[['Geldpolitik und Zinsen','Notenbanken senken oder pausieren, Realzinsen fallen','Notenbanken straffen, Realzinsen steigen deutlich'],['Konjunktur','PMI über 50 oder steigend, Arbeitsmarkt stabil','PMI unter 50 und fallend, Sahm-Regel nahe'],['Inflation','fällt Richtung Ziel','steigt oder überrascht nach oben'],['Marktbreite','breite Beteiligung, Anteil über 200-Tage-Linie steigt','Index steigt, Breite fällt (Divergenz)'],['Stimmung (kontrar)','Angst: Stimmungs-Score ≥ +3','Euphorie: Stimmungs-Score ≤ −3'],['Kredit und Intermarket','Spreads sinken, Risk-on bestätigt','Spreads steigen, Risk-off'],['Bewertung und Gewinne','Gewinnschätzungen steigen, KGV moderat','Gewinnschätzungen sinken, KGV hoch']];
+Object.assign(VIZ,{
+ yc:{h:'Interaktiv: Zinskurve lesen',html:()=>`<div class="lab"><div class="panel"><div class="fig" id="ycf"><svg></svg></div><div id="yco"></div></div><div class="panel"><div class="seg" id="ycp" style="flex-wrap:wrap">${Object.keys(YCP).map((k,i)=>`<button class="sm ${i==0?'sel':''}" data-k="${k}" style="padding-left:6px;padding-right:6px;min-width:0">${k}</button>`).join('')}</div><div class="inputs" style="margin-top:12px">${['3 Monate','2 Jahre','5 Jahre','10 Jahre','30 Jahre'].map((t,i)=>`<label>${t} (%)<input id="yc${i}" type="number" step="0.05" value="${YCP.Normal[i]}"></label>`).join('')}<label>Inflationserwartung (%)<input id="ycI" type="number" step="0.1" value="2.3"></label></div><p class="small">Vorlagen sind hypothetische, typische Formen. Aktuelle Renditen z. B. bei der US-Treasury oder der SNB (Datenportal) nachschlagen und eintragen.</p></div></div>`,
+  bind:()=>{const d=()=>{const y=[0,1,2,3,4].map(i=>num($('yc'+i).value)),inf=num($('ycI').value);if(!y.every(isFinite))return;const s102=(y[3]-y[1])*100,s103m=(y[3]-y[0])*100,real=y[3]-inf;
+   lineChart($('ycf').querySelector('svg'),{series:[{pts:y.map((v,i)=>[i,v]),c:'var(--sky)',w:3,t:'Rendite'}],dots:y.map((v,i)=>({x:i,y:v,c:'var(--sky)',t:f2(v)+' %',al:i==4?'end':'start',dy:i==4?16:-9})),xf:x=>['3M','2J','5J','10J','30J'][Math.round(x)]||'',yf:v=>f2(v,1)+' %',xl:'Laufzeit',yl:'Rendite',labels:false});
+   const st_=s102<0||s103m<0?['invers','neg','Kurze Zinsen über langen: Der Markt erwartet tiefere Zinsen, oft wegen einer erwarteten Abschwächung. Historisch ein Rezessions-Vorlaufindikator mit langem, sehr unterschiedlichem Vorlauf (Monate bis über zwei Jahre), kein Timing-Signal.']:s102<25?['flach','','Übergangsphase: oft späte Zyklusphase oder Notenbank am Ende eines Zinszyklus.']:['normal / steil','pos','Lange Laufzeiten rentieren höher: typisch für Expansion oder frühe Erholung.'];
+   $('yco').innerHTML=`<div class="kpis"><div class="kpi"><span>10J − 2J</span><b class="${s102<0?'neg':'pos'}">${sg(s102,0)} Bp.</b></div><div class="kpi"><span>10J − 3M</span><b class="${s103m<0?'neg':'pos'}">${sg(s103m,0)} Bp.</b></div><div class="kpi"><span>Realzins 10J</span><b>${f2(real)} %</b></div></div><div class="box ${st_[1]=='neg'?'warn':'ok'}"><h4>Form: ${st_[0]}</h4>${st_[2]}${real>2?' Realzins über 2 %: spürbarer Gegenwind für hoch bewertete Wachstumswerte.':''}</div>`};
+   $('ycp').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('ycp').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x==b));YCP[b.dataset.k].forEach((v,i)=>$('yc'+i).value=v);d()});
+   [0,1,2,3,4,'I'].forEach(i=>$('yc'+i).oninput=d);watch($('ycf'),d)}},
+ zyk:{h:'Interaktiv: Wirtschaftszyklus und Sektorrotation',html:()=>`<div class="panel"><div class="seg" id="zkb" style="flex-wrap:wrap">${ZYK.map((z,i)=>`<button class="sm ${i==0?'sel':''}" data-i="${i}">${z.n}</button>`).join('')}</div><div class="fig" id="zkf" style="min-height:200px;margin-top:10px"><svg></svg></div><div id="zko"></div><p class="small">Vereinfachtes Lehrmodell. Echte Zyklen sind unterschiedlich lang, Phasen überlappen, und die Börse nimmt Wendepunkte oft Monate vorweg.</p></div>`,
+  bind:()=>{let s=0;const d=()=>{const P=[];for(let x=0;x<=4;x+=.02)P.push([x,Math.sin((x-1)*Math.PI/2)]);const c=[.5,1.5,2.5,3.5][s];
+   lineChart($('zkf').querySelector('svg'),{series:[{pts:P,c:'var(--sky)',w:3}],dots:[{x:c,y:Math.sin((c-1)*Math.PI/2),c:'var(--am)',r:8}],vl:[1,2,3].map(x=>({x})),x0:0,x1:4,y0:-1.2,y1:1.2,xf:x=>'',yf:y=>y>.9?'Hoch':y<-.9?'Tief':'',xl:'',yl:'Wirtschaftsaktivität',labels:false});
+   const z=ZYK[s];$('zko').innerHTML=K.T(['Merkmal','Phase: '+z.n],[['Wachstum',z.w],['Inflation',z.i],['Notenbank',z.z],['Zinskurve',z.k],['Kreditspreads',z.c],['Oft relativ stark',z.s],['Aktienmarkt',z.m],['Für Long-Optionen',z.o]],1)};
+   $('zkb').querySelectorAll('button').forEach(b=>b.onclick=()=>{s=+b.dataset.i;$('zkb').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x==b));d()});watch($('zkf'),d)}},
+ stim:{h:'Interaktiv: Marktbreite und Stimmung',html:()=>`<div class="panel"><h4>1. Breite: Wird der Anstieg mitgetragen?</h4>${seg2('Gesunder Trend','Divergenz','sbg','sbd')}<div class="fig" id="sbf" style="min-height:200px;margin-top:10px"><svg></svg></div><div class="fig" id="sbf2" style="min-height:160px"><svg></svg></div><p class="small" id="sbt"></p>
+  <h4 style="margin-top:18px">2. Stimmungs-Score (kontrar)</h4><div class="inputs" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${SENT.map(([k,t,v,st])=>`<label>${t}<input id="se_${k}" type="number" step="${st}" value="${v}"></label>`).join('')}</div><div id="seo"></div><p class="small">Schwellen sind grobe Lehrwerte; je nach Datenquelle unterscheiden sich die Niveaus. Aktuelle Werte: CBOE (Put/Call, VIX, VIX3M), AAII (wöchentliche Umfrage).</p></div>`,
+  bind:()=>{let h=true;const d=()=>{const r=rng(h?7:11),I=[],B=[];let x=100,b=h?52:60;for(let t=0;t<=120;t++){x*=1+(h?.0012:.0011)+(r()-.5)*.012;if(h)b+=(.2+(r()-.5)*2.2)*(b>80?.2:1);else b+=(t<50?.35:-.42)+(r()-.5)*2;b=Math.max(10,Math.min(92,b));I.push([t,x]);B.push([t,b])}
+   lineChart($('sbf').querySelector('svg'),{series:[{pts:I,c:'var(--sky)',w:2.5,t:'Index'}],xl:'Handelstage',yl:'Index (hypothetisch)'});
+   lineChart($('sbf2').querySelector('svg'),{series:[{pts:B,c:h?'var(--ok)':'var(--pk)',w:2.5,t:'% > 200 T.'}],y0:0,y1:100,hl:[{y:70,c:'var(--mut)'},{y:30,c:'var(--mut)'}],xl:'Handelstage',yl:'Anteil Aktien über 200-Tage-Linie',yf:y=>f2(y,0)+' %'});
+   $('sbt').innerHTML=h?'Index und Breite steigen gemeinsam: Der Anstieg wird von vielen Aktien getragen.':'Der Index macht neue Hochs, aber immer weniger Aktien liegen über ihrer 200-Tage-Linie: Der Anstieg hängt an wenigen Schwergewichten. Warnsignal, aber kein Timing: Solche Divergenzen können Monate dauern.'};
+  const se=()=>{let tot=0;const rows=SENT.map(([k,t])=>{const v=num($('se_'+k).value),s=isFinite(v)?sentScore(k,v):0;tot+=s;return [t,isFinite(v)?f2(v,k=='aaii'?0:2):'–',`<b class="${s>0?'pos':s<0?'neg':''}">${sg(s,0)}</b>`,s>=2?'Panik':s==1?'Angst':s==0?'neutral':s==-1?'Zuversicht':'Euphorie']});
+   const v=tot>=5?['ok','Extreme Angst','Kontrarer Rückenwind für Calls, aber erst nach einem Struktur-Trigger (CHoCH, Hammer). Die IV ist hoch, Optionen sind teuer: kleinere Grösse oder längere Laufzeit.']:tot>=3?['ok','Angst','Leichter Rückenwind für Calls auf Unterstützung.']:tot<=-5?['warn','Euphorie','Neue Calls nur mit A-Setup und konservativen Zielen. Absicherung (Puts) ist jetzt meist günstig, aber ohne Trigger kein Short-Signal.']:tot<=-3?['warn','Zuversicht','Leichter Gegenwind für neue Calls.']:['','Neutral','Stimmung liefert kein Signal; Chart und Plan entscheiden.'];
+   $('seo').innerHTML=K.T(['Indikator','#Wert','#Score','Lesart'],rows)+`<div class="box ${v[0]}"><h4>Stimmungs-Score ${sg(tot,0)} von ±8: ${v[1]}</h4>${v[2]}</div>`};
+  tog('sbg','sbd',v=>h=v,d);SENT.forEach(([k])=>$('se_'+k).oninput=se);se();watch($('sbf'),d)}},
+ val:{h:'Interaktiv: Bewertung des Index',html:()=>`<div class="panel"><div class="inputs" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><label>Indexstand<input id="vaX" type="number" value="6000"></label><label>Erwarteter Gewinn je Indexanteil (EPS, 12 Mt.)<input id="vaE" type="number" value="270"></label><label>Rendite 10J-Staatsanleihe (%)<input id="vaY" type="number" value="4.2" step="0.05"></label><label>Inflationserwartung (%)<input id="vaI" type="number" value="2.3" step="0.1"></label></div><div id="vao"></div><p class="small">Alle Vorgabewerte hypothetisch. Aktuelle Werte: Forward-EPS z. B. aus FactSet «Earnings Insight» oder S&amp;P Dow Jones Indices, Renditen von der US-Treasury.</p></div>`,
+  bind:()=>{const d=()=>{const X=num($('vaX').value),E=num($('vaE').value),Y=num($('vaY').value),I=num($('vaI').value);if(!(X>0&&E>0))return;const pe=X/E,ey=100/pe,EG=[-.1,0,.05,.1],PE=[16,18,20,22,24];
+   $('vao').innerHTML=`<div class="kpis"><div class="kpi"><span>Forward-KGV</span><b>${f2(pe,1)}</b></div><div class="kpi"><span>Gewinnrendite</span><b>${f2(ey,2)} %</b></div><div class="kpi"><span>Gewinnrendite − 10J-Rendite</span><b class="${ey-Y>=0?'pos':'neg'}">${sg(ey-Y,2)} Pkt.</b></div><div class="kpi"><span>Gewinnrendite − Realzins</span><b>${sg(ey-(Y-I),2)} Pkt.</b></div></div>
+    <h4>Impliziter Indexstand: KGV × EPS (Änderung gegenüber heute)</h4>${K.T(['KGV',...EG.map(e=>'#EPS '+sg(e*100,0)+' %')],PE.map(p=>[String(p),...EG.map(e=>{const v=p*E*(1+e),c=(v/X-1)*100;return `${f2(v,0)} <span class="${c>=0?'pos':'neg'}">(${sg(c,0)} %)</span>`})]))}
+    <p class="small">Lesart: Bei hohem KGV reicht schon eine kleine Bewertungskorrektur für einen spürbaren Rückgang, selbst wenn die Gewinne wachsen. Bewertung ist ein schlechtes Timing-Werkzeug, aber ein gutes Mass für die Fallhöhe.</p>`};
+   ['vaX','vaE','vaY','vaI'].forEach(i=>$(i).oninput=d);d()}},
+ imk:{h:'Interaktiv: Intermarket-Check und Makro-Ampel',html:()=>`<div class="panel"><h4>1. Intermarket: Was machten die Märkte in den letzten 4 Wochen?</h4><div class="scroll"><table><thead><tr><th>Markt</th><th>Richtung</th></tr></thead><tbody>${IMK.map(([t],i)=>`<tr><td>${t}</td><td><select id="im${i}"><option value="1">steigt</option><option value="0" selected>seitwärts</option><option value="-1">fällt</option></select></td></tr>`).join('')}</tbody></table></div><div id="imo"></div>
+  <h4 style="margin-top:18px">2. Makro-Ampel (aus Sicht eines Long Calls)</h4>${VIZ.makro.html()}</div>`,
+  bind:()=>{const d=()=>{let s=0,mx=0;const v=IMK.map(([t,w],i)=>{const x=+$('im'+i).value;s+=x*w;mx+=Math.abs(w);return x});const n=s/mx,w=[];
+   if(v[0]==1&&v[6]==1)w.push('Aktien steigen, aber Kreditspreads weiten sich aus: Der Kreditmarkt bestätigt den Anstieg nicht.');
+   if(v[0]==1&&v[3]==1&&v[4]==1)w.push('Aktien steigen, gleichzeitig sind Franken und Gold gesucht: gemischtes Bild, Absicherungsnachfrage.');
+   if(v[0]==-1&&v[1]==1)w.push('Aktien fallen bei steigenden Renditen: Zins- oder Inflationsangst (wie 2022). Anleihen schützen dann nicht.');
+   if(v[0]==-1&&v[1]==-1&&v[3]==1)w.push('Aktien fallen, Renditen fallen, Franken steigt: klassisches Risk-off (Wachstumsangst).');
+   $('imo').innerHTML=`<div class="box ${n>=.3?'ok':n<=-.3?'warn':''}"><h4>${n>=.3?'Risk-on':n<=-.3?'Risk-off':'Gemischt'} (Score ${sg(n*100,0)} von ±100)</h4>${w.length?w.join('<br>'):'Keine besonderen Widersprüche.'}</div>`};IMK.forEach((_,i)=>$('im'+i).onchange=d);d();VIZ.makro.bind()}},
+ makro:{h:'Interaktiv: Makro-Ampel',html:()=>`<div id="mkw"><div class="scroll"><table><thead><tr><th>Faktor</th><th>Rückenwind (+1)</th><th>Gegenwind (−1)</th><th>Einschätzung</th></tr></thead><tbody>${MKF.map(([f,p,m],i)=>`<tr><td><b>${f}</b></td><td class="small">${p}</td><td class="small">${m}</td><td><select id="mk${i}"><option value="1">+1</option><option value="0" selected>0</option><option value="-1">−1</option></select></td></tr>`).join('')}</tbody></table></div><label style="margin-top:8px">Stand (Datum)<input id="mkD" type="date"></label><div id="mko"></div><p class="small">Wird in diesem Browser gespeichert. Die Ampel steuert nur Grösse und Auswahl, nie den Einstieg: Der Trigger kommt aus Chart und HKCM-Analyse.</p></div>`,
+  bind:()=>{const m=st.mk||{v:[0,0,0,0,0,0,0],d:''};m.v.forEach((x,i)=>{if($('mk'+i))$('mk'+i).value=String(x)});$('mkD').value=m.d||'';
+   const d=()=>{const v=MKF.map((_,i)=>+$('mk'+i).value),s=v.reduce((a,b)=>a+b,0);st.mk={v,d:$('mkD').value};save();
+    const c=s>=3?['ok','Grün','Calls: normale Grösse (100 %). Puts: nur A-Setups, halbe Grösse.']:s<=-3?['warn','Rot','Calls: nur A-Setups (Score ≥ 12), halbe Grösse. Puts nach CHoCH: normale Grösse.']:['','Gelb','Calls und Puts: 50–75 % der normalen Grösse, nur Setups mit Score ≥ 10.'];
+    const age=$('mkD').value?Math.round((Date.now()-new Date($('mkD').value))/864e5):null;
+    $('mko').innerHTML=`<div class="box ${c[0]}"><h4>Makro-Ampel ${c[1]} (Summe ${sg(s,0)} von ±7)</h4>${c[2]}${age!=null&&age>7?`<br><b>Achtung:</b> Einschätzung ist ${age} Tage alt. Wöchentlich aktualisieren.`:''}</div>`};
+   MKF.forEach((_,i)=>$('mk'+i).onchange=d);$('mkD').onchange=d;d()}},
+ dcf:{h:'Interaktiv: DCF-Rechner',html:()=>`<div class="panel"><div class="inputs" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))"><label>Freier Cashflow heute (Mio.)<input id="dcC" type="number" value="320"></label><label>Wachstum Jahre 1–5 (%)<input id="dcG" type="number" value="8" step="0.5"></label><label>Ewiges Wachstum (%)<input id="dcT" type="number" value="2.5" step="0.1"></label><label>Diskontsatz (%)<input id="dcR" type="number" value="9" step="0.25"></label><label>Nettoverschuldung (Mio.)<input id="dcN" type="number" value="600"></label><label>Aktien (Mio.)<input id="dcS" type="number" value="100"></label><label>Aktueller Kurs<input id="dcP" type="number" value="60" step="0.5"></label></div><div id="dco"></div><p class="small">Beispiel AG, hypothetisch. Ein DCF ist so gut wie seine Annahmen: Kleine Änderungen beim Diskontsatz oder ewigen Wachstum verschieben den Wert stark.</p></div>`,
+  bind:()=>{const val=(C,G,T,Rr,N,S)=>{const cf=[1,2,3,4,5].map(i=>C*Math.pow(1+G,i)),pv=cf.map((c,i)=>c/Math.pow(1+Rr,i+1)),tv=cf[4]*(1+T)/(Rr-T),ptv=tv/Math.pow(1+Rr,5),ev=pv.reduce((a,b)=>a+b,0)+ptv;return {cf,pv,tv,ptv,ev,eq:ev-N,ps:(ev-N)/S}};
+   const d=()=>{const C=num($('dcC').value),G=num($('dcG').value)/100,T=num($('dcT').value)/100,Rr=num($('dcR').value)/100,N=num($('dcN').value),S=num($('dcS').value),P=num($('dcP').value);
+    if(!(S>0&&Rr>T&&[C,G,T,Rr,N,P].every(isFinite))){$('dco').innerHTML='<p>Diskontsatz muss über dem ewigen Wachstum liegen; Aktien &gt; 0.</p>';return}
+    const v=val(C,G,T,Rr,N,S),RS=[-.02,-.01,0,.01,.02],TS=[-.01,-.005,0,.005,.01];
+    $('dco').innerHTML=K.T(['Jahr','#1','#2','#3','#4','#5'],[['Freier Cashflow',...v.cf.map(x=>f2(x,1))],['Barwert',...v.pv.map(x=>f2(x,1))]])+`<div class="kpis"><div class="kpi"><span>Barwert Endwert</span><b>${f2(v.ptv,0)}</b><small class="small">${f2(v.ptv/v.ev*100,0)} % des Unternehmenswerts</small></div><div class="kpi"><span>Unternehmenswert (EV)</span><b>${f2(v.ev,0)}</b></div><div class="kpi"><span>Wert je Aktie</span><b>${f2(v.ps)}</b></div><div class="kpi"><span>vs. Kurs</span><b class="${v.ps>=P?'pos':'neg'}">${sg((v.ps/P-1)*100,1)} %</b></div></div>
+     <h4>Sensitivität: Wert je Aktie (Diskontsatz × ewiges Wachstum)</h4>${K.T(['Diskontsatz',...TS.map(t=>'#g '+f2((T+t)*100,1)+' %')],RS.map(r=>[f2((Rr+r)*100,2)+' %',...TS.map(t=>{const rr=Rr+r,tt=T+t;if(rr<=tt)return '–';const x=val(C,G,tt,rr,N,S).ps;return `<span class="${x>=P?'pos':'neg'}">${f2(x)}</span>`})]))}`};
+   ['dcC','dcG','dcT','dcR','dcN','dcS','dcP'].forEach(i=>$(i).oninput=d);d()}}
+});
+
+function miniTrainer(box,topics){
+  let streak=0;
+  const next=()=>{const t=pick(topics),q=GEN[t].f();box.innerHTML=`<div class="row" style="justify-content:space-between"><span class="ph">${GEN[t].t}</span><span class="small">Serie: <b id="mts">${streak}</b> richtig in Folge</span></div>${qHTML(q,0,'mtq')}<button id="mtn">Neue Aufgabe</button>`;
+    bindQ(box.querySelector('.q'),q,ok=>{streak=ok?streak+1:0;st.train.n++;if(ok)st.train.r++;save();$('mts').textContent=streak});$('mtn').onclick=next};
+  next();
+}
+
+/* ---------- Startseite ---------- */
+const PH={Grundlagen:'',Greeks:'g',Praxis:'',Chartanalyse:'g',System:'m',Fundamental:'g',Prüfung:'x',Vertiefung:'m'};
+const card=u=>`<a class="dcard" href="#${u.h}"><small>${u.lab} · <span class="ph ${PH[u.u.ph]??'m'}">${u.u.ph||'Vertiefung'}</span>${u.u.dur?' · '+u.u.dur:''}</small><strong>${u.u.t}</strong><small>${st.scores[u.key]!=null?'Quiz: '+Math.round(st.scores[u.key]*100)+' %'+(done(u.key)?' · bestanden':' · wiederholen'):'noch offen'}</small><div class="bar"><i style="width:${(st.scores[u.key]||0)*100}%;background:${done(u.key)?'var(--ok)':'var(--am)'}"></i></div></a>`;
+function renderStart(){
+  const nd=units.filter(u=>done(u.key)).length;
+  view.innerHTML=`<section class="band" style="padding-bottom:0"><div class="wrap"><h1>Optionshandel in 31 Tagen</h1><p class="lead">Intensivkurs für Long Calls und Long Puts im Swing-Trading: 31 Tageslektionen (Optionen, Chartanalyse mit Marktstruktur, Price Action, Volumen, Elliott-Wellen und Zyklen, Risikomanagement, Journaling und Strategieentwicklung sowie Fundamentalanalyse mit Makro, Marktbreite, Stimmung und Bewertung), 11 Vertiefungsmodule, Simulator und Trainer. Mit Interactive Brokers und deiner HKCM-Analyse. Zuerst nur Paper-Trading.</p></div></section><section class="band"><div class="wrap">
+  <h2>Payoff-Labor: so verdient und verliert eine gekaufte Option</h2>
+  <p class="small">Ändere Strike, Prämie oder den Kurs am Verfall. Startwerte: dein Beispiel aus der Einführung.</p>
+  ${labHTML('a')}</div></section>
+  <section class="band" style="background:var(--p1)"><div class="wrap">
+  <h2>Dein Lernpfad: ${nd} von ${units.length} Einheiten bestanden</h2>
+  <div class="bar" style="max-width:560px"><i style="width:${nd/units.length*100}%"></i></div>
+  <div class="three" style="margin-top:22px">
+  ${K.phases.map(p=>`<div class="panel" style="background:var(--bg)"><span class="ph ${p.c||''}">${p.w}</span><h3 style="margin:.4em 0 .3em">${p.t}</h3><p class="small" style="margin:0">${p.d}</p></div>`).join('')}
+  </div>
+  <h3>Tageslektionen</h3>
+  <div class="grid14">${units.filter(u=>!u.key.startsWith('m-')).map(card).join('')}</div>
+  <h3>Vertiefungsmodule</h3>
+  <p class="small">Parallel ab Woche 6 oder direkt nach der passenden Tageslektion. Jedes Modul mit eigenem Quiz.</p>
+  <div class="grid14">${units.filter(u=>u.key.startsWith('m-')).map(card).join('')}</div>
+  </div></section>
+  <section class="band"><div class="wrap two">
+  <div><h3 style="margin-top:0">So arbeitest du mit dem Intensivkurs</h3><ol>
+  <li>Eine Tageslektion pro Tag, etwa 2 bis 3 Stunden. Jede Lektion hat einen Zeitplan. Rechne alle Beispiele auf Papier mit.</li>
+  <li>Quiz ohne Nachschlagen. Unter 80 %: Nachschulung, Rechentrainer, Quiz zurücksetzen und wiederholen.</li>
+  <li>Täglich 10 Minuten <a href="#karten">Karteikarten</a> (Leitner-System).</li>
+  <li>Ab Tag 13: täglich die aktuelle HKCM-Analyse mit der <a href="#werkzeuge">Plan-Vorlage</a> durchgehen, auch ohne Trade.</li>
+  <li>Ab Tag 15: Chartanalyse. Lies die HKCM-Analysen jetzt mit eigenem Verständnis für Struktur, Wellen, Volumen und Zyklen.</li>
+  <li>Ab Tag 22: Risikomanagement, Journal und eigene Strategie. Ab Tag 23 jeden Simulator- und Paper-Trade mit Setup- und Fehler-Tag ins Journal.</li>
+  <li>Ab Tag 27: einmal pro Woche die Makro-Ampel aktualisieren (Werkzeuge).</li>
+  <li>Ab Tag 31: mindestens 10 Runden im <a href="#simulator">Simulator</a>, dann 10 dokumentierte Paper-Trades bei IBKR.</li>
+  <li>Persönliche Korrektur: Schreib Claude im Chat deine Antworten, Pläne oder Fragen.</li></ol>
+  <p class="small">Rechentrainer bisher: ${st.train.n} Aufgaben, ${st.train.n?Math.round(st.train.r/st.train.n*100):0} % richtig. Journal: ${st.journal.length} Einträge.</p></div>
+  <div><h3 style="margin-top:0">Leitplanken</h3>
+  <div class="box">Max. Verlust beim Long Call/Put = bezahlte Prämie inkl. Gebühren, sofern voll bezahlt und ohne Finanzierung.</div>
+  <div class="box">Break-even am Verfall: Call = Strike + Prämie, Put = Strike − Prämie. Multiplikator in der Gesamtrechnung.</div>
+  <div class="box warn">Nicht jede Option hat Multiplikator 100. ETF-Optionen (SPY, QQQ) und Indexoptionen (SPX, NDX) unterscheiden sich in Grösse, Abrechnung und Ausübung.</div>
+  <div class="box warn">HKCM liefert technische Analyse, keine Optionsbewertung. Ein Kursziel allein reicht nicht für die Wahl einer Option.</div></div>
+  </div></section>`;
+  bindLab('a');
+}
+
+/* ---------- Rechentrainer-Seite ---------- */
+function renderTrainer(){
+  const keys=Object.keys(GEN),on=new Set(keys);let streak=0,n=0,r=0;
+  view.innerHTML=`<section class="band"><div class="wrap"><h2>Rechentrainer</h2><p>Unbegrenzt neue Aufgaben mit Rechenweg. Wähle die Themen; die Aufgaben werden gemischt. Ziel vor jeder Prüfung: 20 Aufgaben mit mindestens 90 % richtig.</p>
+  <div class="seg" id="tt">${keys.map(k=>`<button class="sm sel" data-k="${k}">${GEN[k].t}</button>`).join('')}</div>
+  <div class="kpis"><div class="kpi"><span>Diese Sitzung</span><b id="tn">0 / 0</b></div><div class="kpi"><span>Serie</span><b id="ts">0</b></div><div class="kpi"><span>Gesamt bisher</span><b id="tg"></b></div></div>
+  <div id="tq" style="margin-top:12px"></div></div></section>`;
+  const upd=()=>{$('tn').textContent=`${r} / ${n}`;$('ts').textContent=streak;$('tg').textContent=`${st.train.n} · ${st.train.n?Math.round(st.train.r/st.train.n*100):0} %`};
+  const next=()=>{const ks=[...on];if(!ks.length){$('tq').innerHTML='<p>Wähle mindestens ein Thema.</p>';return}const t=pick(ks),q=GEN[t].f();$('tq').innerHTML=`<span class="ph">${GEN[t].t}</span>${qHTML(q,0,'tr')}<button class="pri" id="tnx">Nächste Aufgabe</button>`;
+    bindQ($('tq').querySelector('.q'),q,ok=>{n++;if(ok){r++;streak++}else streak=0;st.train.n++;if(ok)st.train.r++;save();upd()});$('tnx').onclick=next};
+  $('tt').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);b.classList.toggle('sel');next()});
+  upd();next();
+}
+
+/* ---------- Karteikarten (Leitner) ---------- */
+function deck(){const d=[];G.forEach(g=>d.push({id:'g:'+g[0],f:g[0],b:g[1],src:'Glossar'}));units.forEach(u=>(u.u.cards||[]).forEach((c,i)=>d.push({id:u.key+':'+i,f:c[0],b:c[1],src:u.lab})));return d}
+function renderCards(){
+  const all=deck();let filt='alle',cur=null,flip=false;
+  const srcs=['alle','Glossar',...units.filter(u=>u.u.cards).map(u=>u.lab)];
+  view.innerHTML=`<section class="band"><div class="wrap"><h2>Karteikarten</h2><p>${all.length} Karten. Leitner-System: Gewusste Karten wandern ein Fach weiter und kommen seltener. Nicht gewusste gehen zurück in Fach 1. Täglich 10 Minuten reichen.</p>
+  <label style="max-width:320px">Stapel<select id="cs">${srcs.map(s=>`<option>${s}</option>`).join('')}</select></label>
+  <div class="boxes" id="cb"></div><div class="flash" id="cf" tabindex="0" role="button" aria-label="Karte umdrehen"></div>
+  <div class="row" style="margin-top:12px"><button id="cn" class="dang">Nochmal (Fach 1)</button><button id="cy" class="pri">Gewusst</button><button id="cr" class="sm">Alle Fächer zurücksetzen</button></div></div></section>`;
+  const list=()=>all.filter(c=>filt=='alle'||c.src==filt),box=c=>st.cards[c.id]||1;
+  const draw=()=>{const l=list(),cnt=[1,2,3,4,5].map(b=>l.filter(c=>box(c)==b).length);$('cb').innerHTML=cnt.map((n,i)=>`<div>Fach ${i+1}<b>${n}</b></div>`).join('');
+    if(!cur){$('cf').innerHTML='Keine Karten.';return}$('cf').innerHTML=flip?`<div>${cur.b}<small>${cur.f} · ${cur.src}</small></div>`:`<div><b>${cur.f}</b><small>Klicken zum Umdrehen · Fach ${box(cur)} · ${cur.src}</small></div>`};
+  const pickC=()=>{const l=list();if(!l.length){cur=null;return draw()}const w=l.map(c=>Math.pow(2,5-box(c)));let s=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<l.length-1&&(s-=w[i])>0)i++;let c=l[i];if(c===cur&&l.length>1)c=l[(i+1)%l.length];cur=c;flip=false;draw()};
+  $('cf').onclick=()=>{flip=!flip;draw()};$('cf').onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();flip=!flip;draw()}};
+  $('cy').onclick=()=>{if(cur){st.cards[cur.id]=Math.min(5,box(cur)+1);save()}pickC()};
+  $('cn').onclick=()=>{if(cur){st.cards[cur.id]=1;save()}pickC()};
+  $('cr').onclick=()=>{st.cards={};save();pickC()};
+  $('cs').onchange=()=>{filt=$('cs').value;pickC()};pickC();
+}
+
+/* ---------- Glossar ---------- */
+function renderGloss(){
+  view.innerHTML=`<section class="band"><div class="wrap"><h2>Glossar</h2><label style="max-width:360px">Begriff suchen<input id="gq" type="search" placeholder="z. B. Delta"></label><div class="scroll"><table class="stack"><thead><tr><th>Begriff</th><th>Bedeutung</th></tr></thead><tbody id="gb"></tbody></table></div></div></section>`;
+  const r=()=>{const q=$('gq').value.toLowerCase();$('gb').innerHTML=G.filter(g=>(g[0]+g[1]).toLowerCase().includes(q)).map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td></tr>`).join('')||'<tr><td colspan="2">Kein Treffer.</td></tr>'};
+  $('gq').addEventListener('input',r);r();
+}
+
+/* ---------- Werkzeuge ---------- */
+function renderTools(){
+  view.innerHTML=`<section class="band"><div class="wrap">
+  <h2>Greeks-Rechner: was wäre, wenn …</h2>
+  <p class="small">Black-Scholes-Modell ohne Dividenden. Gute Näherung zum Lernen; Preise bei IBKR können abweichen (Dividenden, amerikanische Ausübung, Spread, Volatilitäts-Skew).</p>
+  <div class="lab"><div class="panel"><div class="inputs">
+  <label>Typ<select id="gty"><option value="c">Call</option><option value="p">Put</option></select></label>
+  <label>Kurs Basiswert<input id="gs" type="number" value="182.40" step="0.1"></label>
+  <label>Strike<input id="gk" type="number" value="180" step="0.5"></label>
+  <label>Tage bis Verfall<input id="gd" type="number" value="45" step="1"></label>
+  <label>Implizite Volatilität %<input id="gv" type="number" value="32" step="0.5"></label>
+  <label>Zinssatz %<input id="gr" type="number" value="4" step="0.25"></label></div>
+  <h3>Szenario</h3><div class="inputs">
+  <label>Neuer Kurs<input id="gs2" type="number" value="190" step="0.1"></label>
+  <label>Tage vergangen<input id="gt2" type="number" value="10" step="1"></label>
+  <label>IV-Änderung (Punkte)<input id="gv2" type="number" value="-2" step="0.5"></label>
+  <label>Kontrakte × Mult.<input id="gm" type="number" value="100" step="1"></label></div></div>
+  <div class="panel" id="gout"></div></div></div></section>
+  <section class="band" style="background:var(--p1)"><div class="wrap"><h2>Szenario-Matrix</h2><p class="small">G/V einer Position für mehrere Kursstände und Zeitpunkte. Damit rechnest du vor jedem Trade Ziel, Invalidation und Seitwärtsfall.</p>${gridHTML('tg')}</div></section>
+  <section class="band"><div class="wrap two">
+  <div><h2>Trade-Plan-Vorlage</h2><p class="small">Für jeden Paper-Trade kopieren und ausfüllen, z. B. in einer Notiz oder mit Claude im Chat.</p>
+  <textarea id="plan" rows="24" style="font-size:14px;line-height:1.45">${esc(K.plan)}</textarea><button id="cp" class="pri" style="margin-top:8px">Vorlage kopieren</button> <span class="small" id="cpm"></span></div>
+  <div><h2>Checkliste vor jedem Paper-Trade</h2><ul class="sum">${K.check.map(c=>`<li>${c}</li>`).join('')}</ul><h2 style="margin-top:1em">Nachbesprechung</h2><ul class="sum">${K.review.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+  </div></section>
+  <section class="band"><div class="wrap"><h2>Dein Playbook</h2>${VIZ.pb.html()}</div></section>
+  <section class="band"><div class="wrap"><h2>Deine Makro-Ampel</h2><div class="panel">${VIZ.makro.html()}</div></div></section>
+  <section class="band" style="background:var(--p1)"><div class="wrap"><h2>Paper-Trading-Journal</h2><p>Das Journal mit Auswertung hat eine eigene Seite: <a href="#journal">Journal öffnen</a>.</p></div></section>`;
+  const g=id=>num($(id).value);
+  const calc=()=>{const c=$('gty').value=='c',S=g('gs'),Kk=g('gk'),D=g('gd'),V=g('gv')/100,Rr=(g('gr')||0)/100,S2=g('gs2'),t2=g('gt2')||0,dv=(g('gv2')||0)/100,Mu=g('gm')||100;
+    const o=$('gout');if([S,Kk,D,V,S2].some(x=>!(x>0))){o.innerHTML='<p>Bitte positive Werte für Kurs, Strike, Tage und IV eingeben.</p>';return}
+    const a=bs(S,Kk,D,V,Rr,c),b=bs(S2,Kk,Math.max(D-t2,0),Math.max(V+dv,.01),Rr,c),dS=S2-S,est=a.d*dS+.5*a.g*dS*dS+a.t*t2+a.v*dv*100,iv=Math.max(c?S-Kk:Kk-S,0);
+    o.innerHTML=`<div class="kpis" style="margin-top:0"><div class="kpi"><span>Optionspreis</span><b>${f2(a.p)}</b></div><div class="kpi"><span>Delta</span><b>${a.d.toFixed(2)}</b></div><div class="kpi"><span>Gamma</span><b>${a.g.toFixed(3)}</b></div><div class="kpi"><span>Theta / Tag</span><b>${a.t.toFixed(3)}</b></div><div class="kpi"><span>Vega / IV-Punkt</span><b>${a.v.toFixed(3)}</b></div><div class="kpi"><span>Innerer / Zeitwert</span><b>${f2(iv)} / ${f2(a.p-iv)}</b></div><div class="kpi"><span>Hebel (Omega)</span><b>${f2(Math.abs(a.d)*S/a.p,1)}</b></div><div class="kpi"><span>Break-even Verfall</span><b>${f2(c?Kk+a.p:Kk-a.p)}</b></div></div>
+    <h3>Nach ${t2} Tagen, Kurs ${f2(S2)}, IV ${f2((V+dv)*100,1)} %</h3>
+    <div class="kpis"><div class="kpi"><span>Neuer Preis (Modell)</span><b>${f2(b.p)}</b></div><div class="kpi"><span>G/V Position</span><b class="${b.p>=a.p?'pos':'neg'}">${sg((b.p-a.p)*Mu)}</b></div><div class="kpi"><span>in %</span><b class="${b.p>=a.p?'pos':'neg'}">${sg((b.p/a.p-1)*100)} %</b></div></div>
+    <p class="small" style="margin-top:12px">Greeks-Zerlegung (Näherung): Delta ${sg(a.d*dS)}, Gamma ${sg(.5*a.g*dS*dS)}, Theta ${sg(a.t*t2)}, Vega ${sg(a.v*dv*100)} = ${sg(est)} je Aktie. Bei grossen Änderungen weicht die Näherung vom Modellpreis ab.</p>`};
+  view.querySelectorAll('#gty,#gs,#gk,#gd,#gv,#gr,#gs2,#gt2,#gv2,#gm').forEach(e=>e.addEventListener('input',calc));calc();bindGrid('tg');
+  $('cp').onclick=async()=>{const m=$('cpm');try{await navigator.clipboard.writeText($('plan').value);m.textContent='Kopiert.'}catch(e){$('plan').select();m.textContent='Bitte markierten Text manuell kopieren.'}};
+  VIZ.pb.bind();VIZ.makro.bind();
+}
+const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+const jpl=j=>(num(j.out)-num(j.in))*num(j.n)*num(j.m)-(num(j.f)||0);
+const jR=j=>num(j.r)>0?jpl(j)/num(j.r):NaN;
+function journalList(){const el=$('jl');if(!el)return;
+  if(!st.journal.length){el.innerHTML='<p class="small">Noch keine Einträge. Trades aus dem Simulator kannst du hierher übernehmen.</p>';return}
+  const cl=st.journal.filter(j=>!isNaN(jpl(j))),w=cl.filter(j=>jpl(j)>0),l=cl.filter(j=>jpl(j)<=0),tot=cl.reduce((s,j)=>s+jpl(j),0),ag=w.length?w.reduce((s,j)=>s+jpl(j),0)/w.length:0,al=l.length?-l.reduce((s,j)=>s+jpl(j),0)/l.length:0,ev=cl.length?tot/cl.length:0,pk=st.journal.filter(j=>j.p=='ja').length;
+  el.innerHTML=`<div class="kpis"><div class="kpi"><span>Einträge / geschlossen</span><b>${st.journal.length} / ${cl.length}</b></div><div class="kpi"><span>Trefferquote</span><b>${cl.length?Math.round(w.length/cl.length*100)+' %':'–'}</b></div><div class="kpi"><span>Ø Gewinn / Ø Verlust</span><b>${f2(ag,0)} / ${f2(al,0)}</b></div><div class="kpi"><span>Erwartungswert je Trade</span><b class="${ev>=0?'pos':'neg'}">${sg(ev,0)}</b></div><div class="kpi"><span>Summe G/V</span><b class="${tot>=0?'pos':'neg'}">${sg(tot)}</b></div><div class="kpi"><span>Plan eingehalten</span><b>${Math.round(pk/st.journal.length*100)} %</b></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Basiswert</th><th>Typ</th><th class="n">Strike</th><th>Verfall</th><th class="n">Anz.</th><th class="n">Ein</th><th class="n">Aus</th><th class="n">G/V</th><th class="n">R</th><th>Plan</th><th>Setup / Fehler</th><th>These / Lehre</th><th></th></tr></thead><tbody>
+  ${st.journal.map((j,i)=>{const p=jpl(j),r=jR(j);return `<tr><td>${esc(j.d)}</td><td>${esc(j.u)}</td><td>${esc(j.t)}</td><td class="n">${esc(j.k)}</td><td>${esc(j.e)}</td><td class="n">${esc(j.n)}</td><td class="n">${esc(j.in)}</td><td class="n">${esc(j.out)}</td><td class="n ${p>=0?'pos':'neg'}">${isNaN(p)?'offen':sg(p)}</td><td class="n">${isNaN(r)?'–':sg(r,1)}</td><td>${esc(j.p||'')}</td><td>${esc(j.s||'')}${j.x&&j.x!='kein Fehler'?' · <b class="neg">'+esc(j.x)+'</b>':''}</td><td>${esc(j.note)}</td><td><button class="sm" data-del="${i}" aria-label="Eintrag löschen">Löschen</button></td></tr>`}).join('')}</tbody></table></div>`;
+  const rv=jReview(st.journal,'jlf');el.insertAdjacentHTML('beforeend',`<h3 style="margin-top:24px">Review</h3>${rv.html}`);rv.draw();
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{st.journal.splice(+b.dataset.del,1);save();journalList()})}
+
+const JHTML=()=>`<h2>Paper-Trading-Journal</h2><p class="small">Gespeichert nur in diesem Browser. Mit «Als Text kopieren» sicherst du die Einträge. R-Vielfaches = G/V ÷ geplanter Verlust bis Stopp.</p>
+  <form id="jf" class="panel" style="background:var(--bg)"><div class="inputs auto">
+  <label>Datum<input id="j_d" type="date"></label><label>Basiswert<input id="j_u" placeholder="z. B. QQQ"></label>
+  <label>Typ<select id="j_t"><option>Call</option><option>Put</option><option>kein Trade</option></select></label>
+  <label>Strike<input id="j_k" type="number" step="0.5"></label><label>Verfall<input id="j_e" type="date"></label>
+  <label>Kontrakte<input id="j_n" type="number" value="1"></label><label>Multiplikator<input id="j_m" type="number" value="100"></label>
+  <label>Einstieg<input id="j_in" type="number" step="0.01"></label><label>Ausstieg<input id="j_out" type="number" step="0.01"></label>
+  <label>Gebühren total<input id="j_f" type="number" step="0.01" value="0"></label><label>Geplanter Verlust bis Stopp<input id="j_r" type="number" step="1"></label>
+  <label>Plan eingehalten?<select id="j_p"><option>ja</option><option>teilweise</option><option>nein</option></select></label>
+  <label>Setup<select id="j_s">${JSET.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Fehler-Tag<select id="j_x">${JERR.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Emotion beim Einstieg<select id="j_em">${JEMO.map(x=>`<option>${x}</option>`).join('')}</select></label>
+  <label class="full">These / HKCM-Szenario und Lehre<input id="j_note" placeholder="z. B. Primärszenario Ziel 520–525, Invalidation 490; Zeitstopp gezogen"></label></div>
+  <div class="row" style="margin-top:12px"><button class="pri" type="submit">Eintrag speichern</button><button type="button" id="jcp">Als Text kopieren</button><span class="small" id="jm"></span></div></form>
+  <div id="jl"></div>`;
+const JCOPY=async()=>{const t=['Datum;Basiswert;Typ;Strike;Verfall;Kontrakte;Mult;Ein;Aus;Gebühren;G/V;R;Plan;Setup;Fehler;Emotion;Notiz'].concat(st.journal.map(j=>[j.d,j.u,j.t,j.k,j.e,j.n,j.m,j.in,j.out,j.f,isNaN(jpl(j))?'':jpl(j).toFixed(2),isNaN(jR(j))?'':jR(j).toFixed(2),j.p||'',j.s||'',j.x||'',j.em||'',j.note].join(';'))).join('\n');
+    try{await navigator.clipboard.writeText(t);$('jm').textContent='Journal kopiert.'}catch(e){$('jm').textContent='Kopieren in dieser Ansicht nicht erlaubt.'}};
+/* ---------- Cockpit: Dashboard, Kurse (Live), Heatmap, Journal ---------- */
+const LIVE=location.protocol==='file:'||!/(claude\.ai|claudeusercontent|anthropic|claude\.site)/.test(location.hostname);
+let tvP=null;const tvLoad=()=>tvP||(tvP=new Promise(res=>{const s=document.createElement('script');s.src='https://s3.tradingview.com/tv.js';s.onload=()=>res(!!window.TradingView);s.onerror=()=>res(false);document.head.appendChild(s)}));
+const LCD=[
+ ['S&P 500','OANDA:SPX500USD','i'],['Nasdaq-100','OANDA:NAS100USD','i'],['Dow Jones','OANDA:US30USD','i'],['Russell 2000','OANDA:US2000USD','i'],
+ ['DAX','OANDA:DE30EUR','i'],['SMI','OANDA:CH20CHF','i'],['Euro Stoxx 50','OANDA:EU50EUR','i'],['Gold','OANDA:XAUUSD','m'],['Silber','OANDA:XAGUSD','m'],
+ ['US-Rendite 2 J.','TVC:US02Y','z'],['US-Rendite 10 J.','TVC:US10Y','z'],['US-Zinskurve 10 J. − 2 J.','TVC:US10Y-TVC:US02Y','z'],['Bund 10 J.','TVC:DE10Y','z'],['Eidgenossen 10 J.','TVC:CH10Y','z'],
+ ['Bitcoin','BITSTAMP:BTCUSD','k'],['US-Dollar-Index (DXY)','TVC:DXY','k'],['Bitcoin und DXY überlagert','BITSTAMP:BTCUSD','k','TVC:DXY']];
+const LCOV=LCD.findIndex(d=>d[3]);
+const LCIV=[['60','1h'],['240','4h'],['D','1T'],['W','1W'],['M','1M']];
+const LCG=[['all','Alle',4,null],['i','Indizes',4,'i'],['m','Gold & Silber',2,'m'],['z','Zinsen',3,'z'],['k','BTC & Dollar',2,'k'],['hm','Heatmap',0,null],['1','Einzeln',1,null]];
+const HMS=[['SPX500','S&P 500'],['NASDAQ100','Nasdaq-100'],['DJDJI','Dow Jones'],['DAX','DAX'],['crypto','Krypto']];
+const HMP=[['change','1 Tag'],['Perf.W','1 Woche'],['Perf.1M','1 Monat'],['Perf.3M','3 Monate'],['Perf.YTD','seit Jahresbeginn'],['Perf.Y','1 Jahr']];
+const LKEY='cockpit-live-v1';
+let LS={iv:'240',lay:'all',pin:true,inv:false,focus:null,hm:'SPX500',hp:'change',tiles:LCD.map(([n,s])=>({n,s,iv:null}))};
+try{const x=JSON.parse(localStorage.getItem(LKEY));if(x&&x.tiles&&x.tiles.length===LCD.length)LS=Object.assign(LS,x)}catch(e){}
+const lsave=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LS))}catch(e){}};
+const OFF=`<div class="box warn"><h4>Live-Kurse nur in der heruntergeladenen Version</h4>Claude-Artefakte dürfen aus Sicherheitsgründen keine fremden Kursdaten und Charts laden. Öffne die Datei <b>index.html</b> aus dem Ordner «trading-cockpit» lokal im Browser: Dort laufen alle Live-Charts und die Heatmap von TradingView. Learning, Journal und Dashboard funktionieren hier wie dort.</div>`;
+function embed(box,file,cfg){box.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+  const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/'+file;sc.async=true;sc.textContent=JSON.stringify(cfg);
+  sc.onerror=()=>{box.innerHTML='<p class="small" style="padding:12px">TradingView konnte nicht geladen werden. Internetverbindung prüfen.</p>'};box.firstChild.appendChild(sc)}
+function lcChart(pre,i){const t=LS.tiles[i],box=$(pre+i);if(!box)return;box.innerHTML='';const iv=t.iv||LS.iv;
+  if(LCD[i][3]){embed(box,'embed-widget-advanced-chart.js',{autosize:true,symbol:t.s,interval:iv,timezone:'Europe/Zurich',theme:'dark',style:'1',locale:'de_DE',allow_symbol_change:true,calendar:false,
+    compareSymbols:[{symbol:LS.inv?'1/'+LCD[i][3]:LCD[i][3],position:'NewPriceScale'}],support_host:'https://www.tradingview.com'});return}
+  tvLoad().then(ok=>{if(!$(pre+i))return;if(!ok){box.innerHTML='<p class="small" style="padding:12px">TradingView konnte nicht geladen werden. Internetverbindung prüfen.</p>';return}
+    new TradingView.widget({container_id:pre+i,symbol:t.s,interval:iv,autosize:true,theme:'dark',style:'1',locale:'de_DE',timezone:'Europe/Zurich',hide_side_toolbar:false,allow_symbol_change:true,save_image:false,withdateranges:true,details:false})})}
+function lcTiles(box,idx,cols,pre,h){
+  box.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  box.innerHTML=idx.map(i=>{const t=LS.tiles[i],ov=i===LCOV;return `<section class="lct${ov&&cols>1?' wide':''}" style="height:${h}"><div class="lcb"><b data-f="${i}" title="Gross anzeigen">${esc(t.n)}${ov?` <small>DXY${LS.inv?' umgekehrt':''} auf eigener Skala</small>`:''}</b>${ov?`<button data-inv="1" class="${LS.inv?'on':''}" title="DXY als 1/DXY: Gegenläufigkeit wird zu Gleichlauf">DXY ⇅</button>`:''}${LCIV.map(([v,l])=>`<button class="${(t.iv||LS.iv)===v?'on':''}" data-t="${i}" data-v="${v}">${l}</button>`).join('')}<button data-e="${i}" title="Symbol ändern" aria-label="Symbol ändern">✎</button></div><div class="lce" id="${pre}e${i}"><input value="${esc(t.s)}" aria-label="TradingView-Symbol für ${esc(t.n)}"><button data-ok="${i}">OK</button><button data-rs="${i}">Standard</button></div><div class="lcc"><div id="${pre}${i}"></div></div></section>`}).join('');
+  idx.forEach(i=>lcChart(pre,i));
+  box.onclick=e=>{const d=e.target.closest('button,b')?.dataset||{};
+    if(d.inv){LS.inv=!LS.inv;lsave();route();return}
+    if(d.t!=null){LS.tiles[+d.t].iv=d.v;lsave();e.target.parentElement.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b===e.target));lcChart(pre,+d.t)}
+    else if(d.f!=null){const i=+d.f;if(LS.lay==='1'&&location.hash=='#kurse'){LS.lay=LS.back||'all';LS.focus=null}else{LS.back=LS.lay==='1'?'all':LS.lay;LS.lay='1';LS.focus=i}lsave();if(location.hash=='#kurse')route();else location.hash='kurse'}
+    else if(d.e!=null)$(pre+'e'+d.e).classList.toggle('open');
+    else if(d.ok!=null){const i=+d.ok,v=$(pre+'e'+i).querySelector('input').value.trim().toUpperCase();if(v){LS.tiles[i].s=v;lsave();lcChart(pre,i)}$(pre+'e'+i).classList.remove('open')}
+    else if(d.rs!=null){const i=+d.rs;LS.tiles[i].s=LCD[i][1];lsave();$(pre+'e'+i).querySelector('input').value=LCD[i][1];lcChart(pre,i)}};
+  box.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.lce input'))e.target.nextElementSibling.click()}}
+function renderKurse(){
+  view.innerHTML=`<section class="band"><div class="wrap wide2"><h2>Kurse</h2>
+  <div class="ctl"><div class="grp" id="lci"><span class="small">Zeiteinheit für alle</span>${LCIV.map(([v,l])=>`<button data-v="${v}" class="${LS.iv===v?'on':''}">${l}</button>`).join('')}</div>
+  <div class="grp" id="lcl"><span class="small">Ansicht</span>${LCG.map(([k,l])=>`<button data-l="${k}" class="${LS.lay===k?'on':''}">${l}</button>`).join('')}</div>
+  <div class="grp"><button id="lcp" class="${LS.pin?'on':''}" title="Bitcoin und DXY überlagert in jeder Ansicht zuoberst zeigen">BTC/DXY fixieren</button></div></div>
+  ${LIVE?'<div id="lcg" class="lcg"></div>':OFF}
+  <p class="small">Charts von TradingView (kostenlose Widgets, je nach Börse verzögert; massgebend für Orders sind die Kurse bei IBKR). Indizes als CFD-Kurse von OANDA, fast rund um die Uhr und darum im 1h- und 4h-Chart lückenlos; sie weichen leicht vom Kassa-Index ab, auf den sich HKCM-Marken meist beziehen. ✎ ändert das Symbol, z. B. SP:SPX, NASDAQ:NDX, XETR:DAX. Titel anklicken = Kachel gross. Überlagerung: Bitcoin auf der Hauptskala, DXY auf eigener Skala; «DXY ⇅» zeigt 1/DXY, dann laufen gegenläufige Bewegungen gemeinsam. Der Zusammenhang ist eine Tendenz, kein Gesetz.</p></div></section>`;
+  $('lci').onclick=e=>{const v=e.target.dataset.v;if(!v)return;LS.iv=v;LS.tiles.forEach(t=>t.iv=null);lsave();route()};
+  $('lcl').onclick=e=>{const l=e.target.dataset.l;if(!l)return;LS.lay=l;if(l==='1'&&LS.focus==null)LS.focus=0;lsave();route()};
+  $('lcp').onclick=()=>{LS.pin=!LS.pin;lsave();route()};
+  if(!LIVE)return;const box=$('lcg');
+  if(LS.lay==='hm'){
+    box.outerHTML=`<div class="ctl"><label>Markt<select id="hms">${HMS.map(([k,l])=>`<option value="${k}" ${LS.hm===k?'selected':''}>${l}</option>`).join('')}</select></label><label>Farbe nach Performance über<select id="hmp">${HMP.map(([k,l])=>`<option value="${k}" ${LS.hp===k?'selected':''}>${l}</option>`).join('')}</select></label></div><div id="hmw" class="hmw"></div><p class="small">Fläche = Börsenwert, Farbe = Kursveränderung im gewählten Zeitraum. Die Heatmap zeigt, ob ein Indexanstieg breit getragen wird oder nur von wenigen Schwergewichten (Tag 29).</p>`;
+    const hm=()=>{const w=$('hmw'),c=LS.hm==='crypto';embed(w,c?'embed-widget-crypto-coins-heatmap.js':'embed-widget-stock-heatmap.js',c?{dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:LS.hp==='change'?'change':'Perf.W',locale:'de_DE',colorTheme:'dark',hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,width:'100%',height:'100%'}:{exchanges:[],dataSource:LS.hm,grouping:'sector',blockSize:'market_cap_basic',blockColor:LS.hp,locale:'de_DE',colorTheme:'dark',hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'})};
+    $('hms').onchange=()=>{LS.hm=$('hms').value;lsave();hm()};$('hmp').onchange=()=>{LS.hp=$('hmp').value;lsave();hm()};hm();return}
+  const G=LCG.find(g=>g[0]===LS.lay)||LCG[0];let idx=LS.lay==='1'?[LS.focus??0]:LCD.map((_,i)=>i).filter(i=>!G[3]||LCD[i][2]===G[3]);
+  if(LS.pin&&LS.lay!=='1'){idx=idx.filter(i=>i!==LCOV);idx.unshift(LCOV)}
+  lcTiles(box,idx,G[2],'lk',LS.lay==='1'?'calc(100vh - 230px)':'440px')}
+function renderJournal(){
+  view.innerHTML=`<section class="band"><div class="wrap">${JHTML()}</div></section>`;
+  $('j_d').value=today();journalList();
+  $('jf').onsubmit=e=>{e.preventDefault();const v=id=>$(id).value.trim();if(!v('j_u')){$('jm').textContent='Bitte Basiswert eingeben.';return}
+    st.journal.unshift({d:v('j_d'),u:v('j_u'),t:v('j_t'),k:v('j_k'),e:v('j_e'),n:v('j_n'),m:v('j_m'),in:v('j_in'),out:v('j_out'),f:v('j_f'),r:v('j_r'),p:v('j_p'),s:v('j_s'),x:v('j_x'),em:v('j_em'),note:v('j_note')});save();journalList();
+    $('jm').textContent='Gespeichert.';['j_u','j_k','j_e','j_in','j_out','j_note','j_r'].forEach(id=>$(id).value='')};
+  $('jcp').onclick=JCOPY}
+const zinfo=()=>{const Z=st.zones||{},ks=Object.keys(Z).filter(k=>zparse(Z[k].txt).length);if(!ks.length)return 'HKCM-Zonen noch nicht erfasst';const ds=ks.map(k=>Z[k].date).filter(Boolean).sort();return `HKCM-Zonen für ${ks.map(k=>ZMK[k]?ZMK[k][0]:k).join(', ')}${ds.length?' (ältester Stand '+esc(ds[0])+')':''}`};
+const zok=()=>{const Z=st.zones||{},ks=Object.keys(Z).filter(k=>zparse(Z[k].txt).length);return ks.length>0&&ks.every(k=>Z[k].date&&(Date.now()-new Date(Z[k].date))/864e5<=7)};
+function renderDash(){
+  const nd=units.filter(u=>done(u.key)).length,nx=units.find(u=>!done(u.key)),mk=st.mk||{v:[],d:''},ms=(mk.v||[]).reduce((a,b)=>a+b,0),mset=(mk.v||[]).some(x=>x!==0)||mk.d;
+  const age=mk.d?Math.round((Date.now()-new Date(mk.d))/864e5):null,amp=ms>=3?['ok','Grün']:ms<=-3?['warn','Rot']:['','Gelb'];
+  const cl=st.journal.filter(j=>!isNaN(jpl(j))),w=cl.filter(j=>jpl(j)>0),rs=cl.map(jR).filter(x=>!isNaN(x)),evR=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:NaN,pj=st.journal.filter(j=>j.p=='ja').length,last=st.journal.map(j=>j.d).filter(Boolean).sort().pop();
+  const chk=[[mset&&age!=null&&age<=7,`Makro-Ampel aktuell${age!=null?` (Stand vor ${age} Tagen)`:''}`,'#werkzeuge'],[last&&(Date.now()-new Date(last))/864e5<=7,`Journal in den letzten 7 Tagen geführt${last?` (letzter Eintrag ${esc(last)})`:''}`,'#journal'],[zok(),zinfo(),'#zonen'],[nd===units.length,nx?`Nächste Einheit: ${esc(nx.lab)} – ${esc(nx.u.t)}`:'Alle Einheiten bestanden',nx?'#'+nx.h:'#start']];
+  view.innerHTML=`<section class="band"><div class="wrap wide2"><h2>Dashboard</h2>
+  <div class="kpis dk"><a class="kpi" href="#start"><span>Lernfortschritt</span><b>${nd} / ${units.length}</b><i class="meter"><i style="width:${Math.round(nd/units.length*100)}%"></i></i></a>
+  <a class="kpi" href="#werkzeuge"><span>Makro-Ampel</span><b class="${amp[0]=='ok'?'pos':amp[0]=='warn'?'neg':''}">${mset?amp[1]+' ('+sg(ms,0)+')':'noch leer'}</b><small class="small">${mset?(age!=null?`Stand ${esc(mk.d)}${age>7?' · veraltet':''}`:'ohne Datum'):'unter Werkzeuge ausfüllen'}</small></a>
+  <a class="kpi" href="#journal"><span>Journal: Trades / Treffer</span><b>${cl.length} / ${cl.length?Math.round(w.length/cl.length*100)+' %':'–'}</b><small class="small">${st.journal.length} Einträge</small></a>
+  <a class="kpi" href="#journal"><span>Erwartungswert je Trade</span><b class="${evR>=0?'pos':evR<0?'neg':''}">${isNaN(evR)?'–':sg(evR,2)+' R'}</b><small class="small">Planeinhaltung ${st.journal.length?Math.round(pj/st.journal.length*100)+' %':'–'}</small></a></div>
+  <div class="two" style="margin-top:18px"><div class="panel"><h4 style="margin-top:0">Wochen-Check</h4><ul class="chk">${chk.map(([ok,t,h])=>`<li class="${ok?'y':'n'}"><a href="${h}">${t}</a></li>`).join('')}</ul></div>
+  <div class="panel"><h4 style="margin-top:0">Kapitalkurve (Journal)</h4>${cl.length?'<div class="fig" id="dkf" style="min-height:180px"><svg></svg></div>':'<p class="small">Noch keine abgeschlossenen Trades. Erfasse sie unter <a href="#journal">Journal</a>.</p>'}</div></div>
+  <h3>Markt jetzt</h3>${LIVE?'<div id="dkg" class="lcg"></div>':OFF}
+  <p class="small" style="margin-top:10px">Alle Kursfenster und die Heatmap findest du unter <a href="#kurse">Kurse</a>.</p></div></section>`;
+  if(cl.length){const ch=[...cl].sort((a,b)=>String(a.d).localeCompare(String(b.d)));let c=0;const pts=[[0,0],...ch.map((j,i)=>[i+1,c+=jpl(j)])];watch($('dkf'),()=>lineChart($('dkf').querySelector('svg'),{series:[{pts,c:'var(--sky)',w:2.5,t:'G/V'}],zero:true,xl:'Trades',xf:x=>Math.abs(x-Math.round(x))<.01?f2(x,0):''}))}
+  if(LIVE)lcTiles($('dkg'),[LCOV,0,1,4,7],3,'dk','400px')}
+
+/* ---------- News ---------- */
+const NWS=[['Indizes',{feedMode:'market',market:'index'}],['Gold',{feedMode:'symbol',symbol:'OANDA:XAUUSD'}],['Silber',{feedMode:'symbol',symbol:'OANDA:XAGUSD'}],['Bitcoin',{feedMode:'symbol',symbol:'BITSTAMP:BTCUSD'}],['US-Dollar (DXY)',{feedMode:'symbol',symbol:'TVC:DXY'}],['Alle Märkte',{feedMode:'all_symbols'}]];
+function renderNews(){
+  const sel=LS.news??-1;
+  view.innerHTML=`<section class="band"><div class="wrap wide2"><h2>News</h2>
+  <div class="ctl"><div class="grp" id="nwb"><span class="small">Anzeigen</span><button data-n="-1" class="${sel<0?'on':''}">Alle Feeds</button>${NWS.map(([t],i)=>`<button data-n="${i}" class="${sel===i?'on':''}">${t}</button>`).join('')}</div></div>
+  ${LIVE?`<div class="lcg" id="nwg" style="grid-template-columns:repeat(${sel<0?3:1},minmax(0,1fr))">${(sel<0?NWS.map((_,i)=>i):[sel]).map(i=>`<section class="lct" style="height:${sel<0?'520px':'calc(100vh - 260px)'}"><div class="lcb"><b data-n="${i}">${NWS[i][0]}</b></div><div class="lcc"><div id="nw${i}"></div></div></section>`).join('')}</div>
+  <h3>Wirtschaftskalender (USA, Euroraum, Schweiz, Deutschland)</h3><div class="hmw" id="nwc" style="height:620px"></div>`:OFF}
+  <div class="box"><h4>Push-Benachrichtigungen</h4>Eine Webseite kann nur Meldungen zeigen, solange sie offen ist. Für echte Push-Nachrichten aufs Handy: in der <b>TradingView-App</b> Kursalarme setzen (siehe <a href="#zonen">Zonen</a>) und in der <b>IBKR-App</b> Preisalarme auf deine Basiswerte. Für Nachrichten per Mail: Google Alerts mit Suchbegriffen wie «Goldpreis», «Fed Zinsentscheid», «Bitcoin ETF».</div>
+  <p class="small">Nachrichten von TradingView (Quellen wie Reuters, Dow Jones u. a., teils Englisch), automatisch aktualisiert. Nachrichten sind Kontext, keine Handelssignale: Einstieg nur nach Plan (Tag 13, Tag 24).</p></div></section>`;
+  view.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;LS.news=LS.news===n&&b.tagName=='B'?-1:n;lsave();route()});
+  if(!LIVE)return;
+  (sel<0?NWS.map((_,i)=>i):[sel]).forEach(i=>embed($('nw'+i),'embed-widget-timeline.js',{...NWS[i][1],isTransparent:false,displayMode:'regular',width:'100%',height:'100%',colorTheme:'dark',locale:'de_DE'}));
+  embed($('nwc'),'embed-widget-events.js',{colorTheme:'dark',isTransparent:false,width:'100%',height:'100%',locale:'de_DE',importanceFilter:'0,1',countryFilter:'us,eu,ch,de'})}
+
+/* ---------- HKCM-Zonen und Pine-Script ---------- */
+const ZMK=[['S&P 500','SP:SPX'],['Nasdaq-100','NASDAQ:NDX'],['Dow Jones','DJ:DJI'],['Russell 2000','TVC:RUT'],['DAX','XETR:DAX'],['SMI','SIX:SMI'],['Euro Stoxx 50','TVC:SX5E'],['Gold','OANDA:XAUUSD'],['Silber','OANDA:XAGUSD'],['Bitcoin','BITSTAMP:BTCUSD'],['US-Dollar-Index','TVC:DXY']];
+const ZTY=['Zielzone','Unterstützung','Widerstand','Invalidation'];
+const zst=()=>{st.zones=st.zones||{};return st.zones};
+const zparse=t=>String(t||'').split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>{const p=l.split(';').map(x=>x.trim()),a=num(String(p[1]||'').replace(/['’\s]/g,'')),b=num(String(p[2]||p[1]||'').replace(/['’\s]/g,''));return {n:p[0]||'Zone',lo:Math.min(a,b),hi:Math.max(a,b),t:ZTY.includes(p[3])?p[3]:'Zielzone',ok:isFinite(a)&&isFinite(b)}});
+const pstr=s=>'"'+String(s).replace(/["\\]/g,'')+'"';
+function pine(mk,zs,pre){const z=zs.filter(x=>x.ok);if(!z.length)return '// Noch keine gültigen Zonen erfasst.';const nm=ZMK[mk][0];
+return `//@version=5
+// HKCM-Zonen für ${nm}, erzeugt im Trading-Cockpit am ${today()}. Gedacht für den Chart ${ZMK[mk][1]}.
+indicator("Zonen ${nm.replace(/"/g,'')}", overlay=true, max_boxes_count=100, max_labels_count=100)
+pre = input.float(${pre}, "Vorwarnung: Abstand zur Zone in %", minval=0, step=0.1)
+showLbl = input.bool(true, "Beschriftungen zeigen")
+var names = array.from(${z.map(x=>pstr(x.n)).join(', ')})
+var kinds = array.from(${z.map(x=>pstr(x.t)).join(', ')})
+var los = array.from(${z.map(x=>Number.isInteger(x.lo)?x.lo+'.0':String(x.lo)).join(', ')})
+var his = array.from(${z.map(x=>Number.isInteger(x.hi)?x.hi+'.0':String(x.hi)).join(', ')})
+var boxes = array.new_box()
+var lbls = array.new_label()
+var inside = array.new_bool(${z.length}, false)
+var near = array.new_bool(${z.length}, false)
+colorOf(k) => k == "Invalidation" ? color.new(color.red, 75) : k == "Unterstützung" ? color.new(color.green, 80) : k == "Widerstand" ? color.new(color.orange, 80) : color.new(color.aqua, 78)
+if barstate.isfirst
+    for i = 0 to array.size(names) - 1
+        c = colorOf(array.get(kinds, i))
+        array.push(boxes, box.new(bar_index, array.get(his, i), bar_index + 1, array.get(los, i), border_color=color.new(c, 30), bgcolor=c, extend=extend.both))
+if barstate.islast and showLbl
+    for l in lbls
+        label.delete(l)
+    array.clear(lbls)
+    for i = 0 to array.size(names) - 1
+        array.push(lbls, label.new(bar_index + 3, array.get(his, i), array.get(names, i) + " (" + array.get(kinds, i) + ")", style=label.style_label_left, color=color.new(color.black, 100), textcolor=color.silver, size=size.small))
+for i = 0 to array.size(names) - 1
+    lo = array.get(los, i)
+    hi = array.get(his, i)
+    isIn = high >= lo and low <= hi
+    dist = close > hi ? (close - hi) / close * 100 : close < lo ? (lo - close) / close * 100 : 0.0
+    isNear = not isIn and dist <= pre
+    if isIn and not array.get(inside, i)
+        alert(syminfo.ticker + ": " + array.get(names, i) + " (" + array.get(kinds, i) + ") erreicht, Zone " + str.tostring(lo) + " bis " + str.tostring(hi) + ", Kurs " + str.tostring(close), alert.freq_once_per_bar)
+    else if isNear and not array.get(near, i) and not array.get(inside, i)
+        alert(syminfo.ticker + ": nähert sich " + array.get(names, i) + " (" + str.tostring(dist, "#.##") + " % entfernt), Kurs " + str.tostring(close), alert.freq_once_per_bar)
+    if barstate.isconfirmed
+        array.set(inside, i, isIn)
+        array.set(near, i, isNear)
+`}
+function renderZonen(){
+  const Z=zst(),mk=Math.min(ZMK.length-1,LS.zm||0),cur=Z[mk]||{txt:'',date:'',src:'',pre:.3};
+  view.innerHTML=`<section class="band"><div class="wrap wide2"><h2>HKCM-Zonen</h2>
+  <p>Trage die Zonen aus der aktuellen HKCM-Analyse ein. Das Cockpit erzeugt daraus ein TradingView-Skript: Es zeichnet alle Zonen in deinen Chart und löst Alarme aus, sobald der Kurs eine Zone erreicht oder sich ihr nähert. Mit einem einzigen TradingView-Alarm bekommst du Push-Nachrichten aufs Handy.</p>
+  <div class="ctl"><label>Markt<select id="zm">${ZMK.map(([n],i)=>`<option value="${i}" ${i===mk?'selected':''}>${n}${Z[i]&&zparse(Z[i].txt).length?' · '+zparse(Z[i].txt).length+' Zonen':''}</option>`).join('')}</select></label>
+  <label>Stand der Analyse<input id="zd" type="date" value="${esc(cur.date||'')}"></label><label>Vorwarnung in %<input id="zp" type="number" step="0.1" min="0" value="${esc(cur.pre??.3)}"></label></div>
+  <div class="two"><div><label>Zonen, eine pro Zeile: <b>Name; von; bis; Typ</b> (Typ: ${ZTY.join(', ')})<textarea id="zt" rows="10" style="font-size:15px" placeholder="Ziel Welle 3; 5'480; 5'520; Zielzone&#10;Unterstützung Welle 4; 5'210; 5'240; Unterstützung&#10;Invalidation; 5'080; 5'080; Invalidation">${esc(cur.txt||'')}</textarea></label>
+  <p class="small">Werte in Punkten des Kassa-Index (wie HKCM). Einzelne Marke: von = bis. Tipp: Den Text der HKCM-Analyse kannst du Claude im Chat geben und dir die Zeilen in diesem Format erstellen lassen.</p><div id="zl"></div></div>
+  <div><div class="row" style="gap:8px;margin-bottom:8px"><button class="pri" id="zc">Pine-Skript kopieren</button><span class="small" id="zcm"></span></div><textarea id="zs" rows="18" readonly style="font:13px/1.45 ui-monospace,Menlo,Consolas,monospace"></textarea></div></div>
+  <h3>So richtest du es in TradingView ein (einmal pro Markt, danach nur Zonen ersetzen)</h3>
+  <ol><li>In TradingView den Chart <b id="zsy"></b> öffnen (Kassa-Index, damit die HKCM-Punkte stimmen).</li><li>Unten «Pine-Editor» öffnen, alles löschen, das Skript einfügen, «Zum Chart hinzufügen».</li><li>Alarm erstellen (Wecker-Symbol): Bedingung = «Zonen …», darunter <b>«Jeder Aufruf der alert()-Funktion»</b>, Ablauf: unbegrenzt bzw. so lange wie möglich. Benachrichtigung: <b>Push an die App</b> (und auf Wunsch E-Mail).</li><li>TradingView-App auf dem Handy installieren und mit demselben Konto anmelden.</li><li>Neue HKCM-Analyse: Zonen hier ersetzen, Skript neu kopieren, im Pine-Editor ersetzen und speichern. Der Alarm muss danach neu erstellt werden, weil er die alte Skript-Version verwendet.</li></ol>
+  <div class="box warn"><h4>Grenzen</h4>Das Cockpit hat keinen Zugang zu deinem HKCM-Konto und liest dort nichts automatisch aus; das wäre auch bei den meisten Abo-Diensten nicht erlaubt. TradingView bietet keine Schnittstelle, über die eine Webseite Zeichnungen oder Alarme selbst anlegen kann; darum der Weg über das Skript. Die Anzahl Alarme und Indikatoren ist im kostenlosen TradingView-Abo begrenzt. Für Orders zusätzlich Preisalarme in der IBKR-App auf den Basiswert setzen (ETF-Marken nach Tag 13 umrechnen).</div></div></section>`;
+  const upd=()=>{const t=$('zt').value,zs=zparse(t),bad=zs.filter(x=>!x.ok).length;Z[mk]={txt:t,date:$('zd').value,pre:num($('zp').value)||0};save();
+    $('zl').innerHTML=zs.length?K.T(['Name','#von','#bis','Typ'],zs.map(x=>[esc(x.n),x.ok?f2(x.lo,x.lo<100?2:0):'<b class="neg">?</b>',x.ok?f2(x.hi,x.hi<100?2:0):'<b class="neg">?</b>',esc(x.t)]))+(bad?`<p class="small neg">${bad} Zeile(n) ohne gültige Zahl werden übersprungen.</p>`:''):'';
+    $('zs').value=pine(mk,zs,num($('zp').value)||0);$('zsy').textContent=ZMK[mk][1]};
+  ['zt','zd','zp'].forEach(i=>$(i).oninput=upd);$('zm').onchange=()=>{LS.zm=+$('zm').value;lsave();route()};
+  $('zc').onclick=async()=>{try{await navigator.clipboard.writeText($('zs').value);$('zcm').textContent='Kopiert. Jetzt im Pine-Editor einfügen.'}catch(e){$('zs').select();$('zcm').textContent='Bitte markierten Text manuell kopieren (Strg+C).'}};upd()}
+
+/* ---------- Trade-Simulator ---------- */
+const PRE={
+ etf:{n:'Index-ETF (ruhig)',S0:500,iv:.18,ivlo:.11,ivhi:.5,ks:5,sp:.004,lev:-1.4,earn:0,mult:100,cur:'USD',skew:.9},
+ aktie:{n:'Tech-Aktie (mit Quartalszahlen)',S0:180,iv:.36,ivlo:.24,ivhi:.9,ks:5,sp:.012,lev:-.5,earn:1,mult:100,cur:'USD',skew:.3},
+ index:{n:'DAX-ähnlicher Index (EUR 5 je Punkt)',S0:20000,iv:.17,ivlo:.1,ivhi:.5,ks:200,sp:.006,lev:-1.4,earn:0,mult:5,cur:'EUR',skew:.9}
+};
+const WD=['Mo','Di','Mi','Do','Fr'];
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+const SIMC={};
+function simData(){const s=st.sim,key=s.seed+':'+s.pk;if(SIMC.k===key)return SIMC.v;
+  const p=PRE[s.pk],r=rng(s.seed),gs=()=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+  const n=130,H=40,path=[];let S=p.S0,iv=p.iv,cal=0,mu=0;const earnDay=p.earn?H+8+Math.floor(r()*25):-1;
+  for(let i=0;i<n;i++){if(i%25==0){const z=r();mu=z<.38?.0016:z<.7?-.0014:0}
+    let base=p.iv;if(earnDay>0&&i<earnDay&&i>earnDay-15)base=p.iv*(1+(15-(earnDay-i))*.06);
+    let ret=mu+iv*.92*gs()/Math.sqrt(252);if(i==earnDay)ret+=gs()*.07;if(i>0)S=S*Math.exp(ret);
+    iv=iv+.12*(base-iv)+p.lev*ret*.5+.006*gs();if(i==earnDay)iv=p.iv*.85;iv=Math.min(p.ivhi,Math.max(p.ivlo,iv));
+    path.push({S,iv,cal,wd:i%5,earn:i==earnDay});cal+=i%5==4?3:1}
+  SIMC.k=key;SIMC.v={path,H,earnDay};return SIMC.v}
+function ivK(Kk,S,iv){const sk=PRE[st.sim.pk].skew;return Math.max(.05,iv*(1-sk*Math.log(Kk/S)))}
+function quote(t,o){const d=simData().path[t],days=o.exp-d.cal,ivk=ivK(o.K,d.S,d.iv),b=bs(d.S,o.K,days,ivk,.04,o.c),p=PRE[st.sim.pk],tick=p.mult==100?.05:.5;
+  const m=Math.abs(Math.log(o.K/d.S)),half=days<=0?0:Math.max(tick/2,b.p*(p.sp+m*.15)+tick/2);
+  return {...b,iv:ivk,days,bid:days<=0?b.p:Math.max(0,Math.floor((b.p-half)/tick)*tick),ask:days<=0?b.p:Math.ceil((b.p+half)/tick)*tick}}
+function newSim(pk,seed){st.sim={pk,seed:seed||Math.floor(Math.random()*2e9)+1,t:39,pos:null,plan:{d:'c',t:15,z:null,i:null},log:[],res:null};save()}
+function renderSim(){
+  if(!st.sim||!PRE[st.sim.pk])newSim('etf');
+  view.innerHTML=`<section class="band"><div class="wrap">
+  <h2>Trade-Simulator</h2><p>Ein zufälliger, nicht echter Kursverlauf. Die letzten 40 Handelstage siehst du, die Zukunft nicht. Lege einen Plan fest, wähle einen Kontrakt, spule Tag für Tag vor und steige nach Plan aus. Kauf zum Ask, Verkauf zum Bid, Kommission pauschal 1.00 je Kontrakt und Order. Wochenenden kosten Zeitwert.</p>
+  <div class="row"><label style="min-width:260px">Basiswert<select id="sp">${Object.entries(PRE).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label><button id="snew" class="pri">Neue Runde</button><button id="srep">Runde neu starten</button><span class="small" id="sseed"></span></div>
+  <div class="lab" style="margin-top:14px"><div class="panel"><div class="fig" id="sf"><svg></svg></div><div class="kpis" id="sk"></div></div>
+  <div class="panel"><h3 style="margin-top:0">1. Plan</h3><div class="inputs"><label>These<select id="pd"><option value="c">bullish: Long Call</option><option value="p">bearish: Long Put</option><option value="n">kein Trade / abwarten</option></select></label><label>Zeitstopp (Handelstage)<input id="pt" type="number" value="15"></label><label>Ziel am Basiswert<input id="pz" type="number"></label><label>Invalidation (Schlusskurs)<input id="pi" type="number"></label></div>
+  <p class="small" id="ph"></p>
+  <h3>3. Zeit und Ausstieg</h3><div class="row"><button id="s1" class="pri">1 Tag weiter</button><button id="s5">1 Woche weiter</button><button id="ssell" class="dang">Position verkaufen</button></div><p class="small">«1 Woche weiter» stoppt, sobald dein Plan ein Ausstiegssignal gibt.</p></div></div>
+  <div class="two" style="margin-top:16px"><div class="panel"><h3 style="margin-top:0">2. Optionskette</h3><div class="inputs"><label>Typ<select id="ct"><option value="c">Calls</option><option value="p">Puts</option></select></label><label>Verfall<select id="ce"></select></label><label>Kontrakte<input id="cn" type="number" value="1" min="1"></label></div><div id="cc"></div></div>
+  <div class="panel"><h3 style="margin-top:0">Logbuch</h3><div class="log" id="sl"></div><div id="sres"></div></div></div>
+  </div></section>`;
+  $('sp').value=st.sim.pk;
+  $('snew').onclick=()=>{newSim($('sp').value);renderSim()};
+  $('srep').onclick=()=>{newSim(st.sim.pk,st.sim.seed);renderSim()};
+  ['pd','pt','pz','pi'].forEach(i=>$(i).oninput=()=>{st.sim.plan={d:$('pd').value,t:num($('pt').value)||15,z:num($('pz').value)||null,i:num($('pi').value)||null};if($('pd').value!='n')$('ct').value=$('pd').value;save();simDraw()});
+  $('ct').onchange=simChain;$('ce').onchange=simChain;
+  $('s1').onclick=()=>simStep(1);$('s5').onclick=()=>simStep(5);$('ssell').onclick=()=>simSell('Manuell verkauft.');
+  const s=st.sim;$('pd').value=s.plan.d;$('pt').value=s.plan.t;$('pz').value=s.plan.z||'';$('pi').value=s.plan.i||'';if(s.plan.d!='n')$('ct').value=s.plan.d;
+  watch($('sf'),simDraw);simDraw();
+}
+function simExps(){const d=simData().path[st.sim.t];return [21,35,49,63,91].map(x=>{const e=d.cal+x,dow=(d.wd+(e-d.cal))%7;return e+((4-dow+7)%7)})}
+function simChain(){const s=st.sim,d=simData().path[s.t],p=PRE[s.pk],c=$('ct').value=='c',ex=simExps(),sel=$('ce'),cur=sel.value;
+  sel.innerHTML=ex.map(e=>`<option value="${e}">${e-d.cal} Tage (Freitag)</option>`).join('');sel.value=ex.includes(+cur)?cur:ex[2];
+  const e=+sel.value,k0=Math.round(d.S/p.ks)*p.ks,ks=[];for(let i=-4;i<=4;i++)ks.push(k0+i*p.ks);
+  $('cc').innerHTML=`<p class="small">Kurs ${f2(d.S)} · IV ATM ${f2(d.iv*100,1)} % · Multiplikator ${p.mult} (${p.cur})</p><div class="scroll"><table class="chain"><thead><tr><th class="n">Strike</th><th class="n">Bid</th><th class="n">Ask</th><th class="n">Spr. %</th><th class="n">Delta</th><th class="n">Theta</th><th class="n">IV</th><th></th></tr></thead><tbody>${ks.map(k=>{const q=quote(s.t,{K:k,exp:e,c}),mid=(q.bid+q.ask)/2;return `<tr><td class="n ${(c?d.S>k:d.S<k)?'itm':''}">${f2(k,0)}</td><td class="n">${f2(q.bid)}</td><td class="n">${f2(q.ask)}</td><td class="n">${mid?f2((q.ask-q.bid)/mid*100,1):'–'}</td><td class="n">${q.d.toFixed(2)}</td><td class="n">${q.t.toFixed(2)}</td><td class="n">${f2(q.iv*100,1)}</td><td><button data-k="${k}" ${s.pos||s.res?'disabled':''}>Kaufen</button></td></tr>`}).join('')}</tbody></table></div>`;
+  $('cc').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>simBuy(+b.dataset.k,e,c))}
+function simLog(t){st.sim.log.unshift(t)}
+function simBuy(k,e,c){const s=st.sim,d=simData().path[s.t],n=Math.max(1,Math.floor(num($('cn').value)||1)),q=quote(s.t,{K:k,exp:e,c}),p=PRE[s.pk];
+  if(!(s.plan.z>0&&s.plan.i>0)){simLog(`<b class="amb">Zuerst Ziel und Invalidation im Plan eintragen.</b> Ohne Plan kein Trade.`);simDraw();return}
+  if(s.plan.d=='n'||(s.plan.d=='c')!==c){simLog(`<b class="amb">Der Kontrakttyp passt nicht zur These im Plan.</b>`);simDraw();return}
+  if(c?!(s.plan.z>d.S&&s.plan.i<d.S):!(s.plan.z<d.S&&s.plan.i>d.S)){simLog(`<b class="amb">Ziel und Invalidation passen nicht zur Richtung (${c?'Ziel über, Invalidation unter':'Ziel unter, Invalidation über'} dem Kurs).</b>`);simDraw();return}
+  s.pos={K:k,exp:e,c,n,entry:q.ask,t0:s.t,S0:d.S,fee:n};
+  simLog(`Kauf ${n} × ${c?'Call':'Put'} ${f2(k,0)}, ${e-d.cal} Tage, zum Ask ${f2(q.ask)} = ${p.cur} ${f2(q.ask*p.mult*n)} + Gebühr ${f2(n)}. Break-even am Verfall ${f2(c?k+q.ask:k-q.ask)}.`);save();simDraw()}
+function simSell(reason){const s=st.sim;if(!s.pos)return;const path=simData().path,q=quote(s.t,s.pos),p=PRE[s.pk],o=s.pos,exp=q.days<=0;
+  const exitP=exp?q.p:q.bid,fee=o.fee+(exp?0:o.n),pl=(exitP-o.entry)*p.mult*o.n-fee;
+  simLog(`Verkauf zum ${exp?'Abrechnungswert':'Bid'} ${f2(exitP)}. Ergebnis ${p.cur} ${sg(pl)} (${sg((exitP/o.entry-1)*100,0)} % auf die Prämie). ${reason||''}`);
+  s.res={pl,pct:(exitP/o.entry-1)*100,held:s.t-o.t0,entry:o.entry,exit:exitP,K:o.K,c:o.c,n:o.n,days:o.exp-path[o.t0].cal,S0:o.S0,S1:path[s.t].S,fee,plan:{...s.plan},sig:s.sig||null,reason:reason||''};s.pos=null;save();simDraw()}
+function simStep(n){const s=st.sim,{path,H}=simData();if(s.res){simLog('Runde beendet. Starte eine neue Runde.');simDraw();return}
+  for(let i=0;i<n;i++){if(s.t>=path.length-1){simLog('Ende der Daten.');if(s.pos)simSell('Datenende.');break}
+    s.t++;const d=path[s.t],prev=path[s.t-1];let msg=`${WD[d.wd]} · T${s.t-H+1}: Schluss ${f2(d.S)} (${sg((d.S/prev.S-1)*100,1)} %), IV ${f2(d.iv*100,1)} %`;
+    if(path[s.t+1]&&path[s.t+1].earn)msg+=' · <b class="amb">Quartalszahlen nach Börsenschluss!</b>';
+    if(d.earn)msg+=' · <b class="amb">Reaktion auf Quartalszahlen, IV fällt.</b>';
+    let stop=false;
+    if(s.pos){const q=quote(s.t,s.pos),up=s.pos.c;
+      if(q.days<=0){simLog(msg);simSell('Verfall erreicht: Abrechnung zum inneren Wert.');return}
+      msg+=` · Option Bid ${f2(q.bid)} (${sg((q.bid/s.pos.entry-1)*100,0)} %)`;
+      if(s.plan.z>0&&(up?d.S>=s.plan.z:d.S<=s.plan.z)){msg+=' · <b class="pos">Ziel erreicht: Plan sagt verkaufen.</b>';stop=true;s.sig=s.sig||'Ziel'}
+      if(s.plan.i>0&&(up?d.S<s.plan.i:d.S>s.plan.i)){msg+=' · <b class="neg">Invalidation per Schlusskurs: Plan sagt verkaufen.</b>';stop=true;s.sig=s.sig||'Invalidation'}
+      if(s.t-s.pos.t0>=s.plan.t){msg+=' · <b class="amb">Zeitstopp erreicht.</b>';stop=true;s.sig=s.sig||'Zeitstopp'}
+      if(q.days<=10){msg+=' · <b class="amb">Nur noch '+q.days+' Tage bis Verfall.</b>';stop=true}}
+    simLog(msg);if(stop&&n>1)break}
+  save();simDraw()}
+function simDraw(){const s=st.sim;if(!$('sf'))return;const {path,H,earnDay}=simData(),d=path[s.t],p=PRE[s.pk];
+  $('sseed').textContent=`Runde ${s.seed}`;
+  const x0=Math.max(0,s.t-60),x1=Math.max(s.t+20,x0+70),pts=path.slice(x0,s.t+1).map((q,i)=>[x0+i,q.S]);
+  const look=path.slice(Math.max(0,s.t-19),s.t+1).map(q=>q.S),res=Math.max(...look),sup=Math.min(...look);
+  const hl=[{y:res,c:'var(--mut)',t:'20-T.-Hoch '+f2(res,p.mult==5?0:2)},{y:sup,c:'var(--mut)',t:'20-T.-Tief '+f2(sup,p.mult==5?0:2)}];if(s.plan.z>0)hl.push({y:s.plan.z,c:'var(--ok)',t:'Ziel '+f2(s.plan.z)});if(s.plan.i>0)hl.push({y:s.plan.i,c:'var(--pk)',t:'Invalidation '+f2(s.plan.i)});
+  const ys=pts.map(q=>q[1]).concat(hl.map(h=>h.y)),dots=s.pos?[{x:s.pos.t0,y:s.pos.S0,c:'var(--am)',t:'Kauf',dy:-10}]:[];
+  lineChart($('sf').querySelector('svg'),{series:[{pts,c:'var(--sky)',w:2.5,t:f2(d.S,p.mult==5?0:2)}],x0,x1,y0:Math.min(...ys)*.995,y1:Math.max(...ys)*1.005,hl,dots,vl:[{x:s.t,t:'heute',c:'#fff'},...(earnDay>s.t&&earnDay-s.t<=12?[{x:earnDay,t:'Zahlen',c:'var(--am)',dy:18}]:[])],xf:x=>x<H-.5?'T'+f2(x-H+1,0):'T'+f2(x-H+1,0),yf:y=>f2(y,p.mult==5?0:0),xl:'Handelstage',yl:p.cur});
+  let k=`<div class="kpi"><span>Kurs</span><b>${f2(d.S)}</b></div><div class="kpi"><span>IV ATM</span><b>${f2(d.iv*100,1)} %</b></div><div class="kpi"><span>Tag</span><b>${WD[d.wd]} · T${s.t-H+1}</b></div>`;
+  if(s.pos){const q=quote(s.t,s.pos),pl=(q.bid-s.pos.entry)*p.mult*s.pos.n-s.pos.fee-s.pos.n;k+=`<div class="kpi"><span>${s.pos.c?'Call':'Put'} ${f2(s.pos.K,0)} · ${q.days} T.</span><b>${f2(q.bid)} / ${f2(q.ask)}</b></div><div class="kpi"><span>G/V bei Verkauf jetzt</span><b class="${pl>=0?'pos':'neg'}">${sg(pl,0)}</b></div><div class="kpi"><span>Delta · Theta/Tag (Pos.)</span><b>${q.d.toFixed(2)} · ${f2(q.t*p.mult*s.pos.n,0)}</b></div><div class="kpi"><span>Gehalten</span><b>${s.t-s.pos.t0} T.</b></div>`}
+  $('sk').innerHTML=k;
+  $('ph').innerHTML=s.plan.z>0&&s.plan.i>0?`Abstand zum Ziel ${sg((s.plan.z/d.S-1)*100,1)} %, zur Invalidation ${sg((s.plan.i/d.S-1)*100,1)} %. Erwartete 1-σ-Bewegung in ${s.plan.t} Handelstagen: ±${f2(d.S*d.iv*Math.sqrt(s.plan.t/252))}.`:'Trage Ziel und Invalidation am Basiswert ein. Orientierung: 20-Tage-Hoch und -Tief im Chart.';
+  $('sl').innerHTML=s.log.map(x=>`<div>${x}</div>`).join('')||'<div>Noch keine Aktion. Plan festlegen, dann Kontrakt wählen oder Zeit vorspulen.</div>';
+  $('s1').disabled=$('s5').disabled=!!s.res;$('ssell').disabled=!s.pos;
+  if(s.res){const r=s.res,obey=r.sig?(r.reason.includes('Manuell')&&r.held>0?`Erstes Plan-Signal: <b>${r.sig}</b>.`:''):'Kein Plan-Signal vor dem Ausstieg.';
+    $('sres').innerHTML=`<div class="box ${r.pl>=0?'ok':'warn'}"><h4>Auswertung: ${p.cur} ${sg(r.pl)} (${sg(r.pct,0)} %)</h4>${r.n} × ${r.c?'Call':'Put'} ${f2(r.K,0)}, ${r.days} Tage Laufzeit beim Kauf, ${r.held} Handelstage gehalten. Basiswert ${f2(r.S0)} → ${f2(r.S1)} (${sg((r.S1/r.S0-1)*100,1)} %). Option ${f2(r.entry)} → ${f2(r.exit)}. Gebühren ${f2(r.fee)}. ${obey}<p>Nachbesprechung: Bist du beim ersten Signal des Plans ausgestiegen? Hat die Option so reagiert, wie Delta und Theta es erwarten liessen? Was hätte ein anderer Strike oder Verfall bewirkt? Spiele die Runde mit «Runde neu starten» mit anderer Wahl nochmals.</p><button id="sj" class="pri">Ins Journal übernehmen</button> <span class="small" id="sjm"></span></div>`;
+    $('sj').onclick=()=>{st.journal.unshift({d:today(),u:'Simulator: '+p.n,t:r.c?'Call':'Put',k:String(r.K),e:r.days+' T.',n:String(r.n),m:String(p.mult),in:r.entry.toFixed(2),out:r.exit.toFixed(2),f:String(r.fee),r:'',p:'',note:`Runde ${s.seed}; Ziel ${f2(r.plan.z)}, Invalidation ${f2(r.plan.i)}, ${r.held} T. gehalten; ${r.sig?'Signal: '+r.sig:''}`});save();$('sjm').textContent='Übernommen (Werkzeuge → Journal).'}}else $('sres').innerHTML='';
+  simChain()}
+
+route();
+}
+</script>
+</body>
+</html>
